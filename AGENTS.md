@@ -1,36 +1,43 @@
-<!-- BEGIN:nextjs-agent-rules -->
-# This is NOT the Next.js you know
+# Sports Card Tracker (`v2-cloudflare`)
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
-<!-- END:nextjs-agent-rules -->
+Minimal **TanStack Start** + **Cloudflare Workers** foundation built with local-first Cloudflare CLI (`cf`) bindings (`D1`, `R2`, `KV`), **Drizzle ORM**, **Better Auth**, **Tailwind CSS v4**, and **shadcn/ui**.
 
 ## Commands
 
 ```bash
-npm run dev     # start dev server (Turbopack) at http://localhost:3000
-npm run build   # production build; also runs the TypeScript check
-npm run lint    # ESLint (flat config, eslint-config-next)
-npm run start   # serve the production build
+npm run dev              # Start local Vite dev server inside workerd (http://localhost:3000)
+npm run build            # Build client + Worker bundle (dist/)
+npm run preview          # Preview the built Worker locally
+npm run typecheck        # Run TypeScript check (tsc --noEmit)
+npm run cf-typegen       # Regenerate .cloudflare/types/index.d.ts from cloudflare.config.ts
+npm run db:generate      # Generate Drizzle SQL migrations into drizzle/
+npm run db:migrate:local # Apply migrations to local Cloudflare D1 database
+npm run db:migrate:remote # Apply migrations to remote Cloudflare D1 database
+npm run deploy           # Build and deploy to Cloudflare Workers via cf
 ```
 
-There is no test suite configured in this repo (no Jest/Vitest/Playwright in `package.json`). Do not assume one exists.
+There is no test suite configured yet. Do not assume one exists.
 
-## Reusable Infrastructure
+## Stack & Bindings
 
-This repo has been reset to a minimal Next.js 16 App Router shell (`app/layout.tsx`, `app/page.tsx`, `app/globals.css`) while keeping server-only service integrations ready to build on:
+- **Runtime:** Cloudflare Workers configured in `cloudflare.config.ts` (`nodejs_compat` enabled, `entrypoint: "@tanstack/react-start/server-entry"`).
+- **Bindings:** Access via `import { env } from "cloudflare:workers"` in server-side code only:
+  - `env.DB` — Cloudflare D1 (`sports-card-tracker-db`)
+  - `env.CARD_PHOTOS` — Cloudflare R2 (`sports-card-tracker-photos`)
+  - `env.APP_CACHE` — Cloudflare KV (`sports-card-tracker-cache`)
+- **Types:** Never hand-write a duplicate `Env` interface for Cloudflare bindings. Run `npm run cf-typegen` after changing `cloudflare.config.ts` (Vite also regenerates `.cloudflare/types/index.d.ts` during dev/build).
+- **Secrets:** Copy `.dev.vars.example` to `.dev.vars` (gitignored) for local dev. In production, upload secrets with `cf deploy --secrets-file <path>` (or `npx wrangler secret put <NAME> --name sports-card-tracker`). Never commit or log secret values.
 
-- **eBay Browse API** (`lib/ebay.ts`): guarded with `import "server-only"`. Caches an OAuth `client_credentials` token in memory and exports `searchActiveListings()` (returns active asking-price listings as `EbayListing[]`). Requires `EBAY_CLIENT_ID` and `EBAY_CLIENT_SECRET`.
-- **Auth0** (`lib/auth0.ts`, `proxy.ts`): guarded with `import "server-only"`. Exposes the Auth0 v4 server client wired into Next.js 16's `proxy.ts` middleware.
-- **Supabase** (`lib/supabase.ts`): guarded with `import "server-only"`. Exports a singleton service-role admin client (`getSupabaseAdmin()`). Because the service-role key bypasses Row Level Security, callers are responsible for scoping every query to the authenticated user.
+## Architecture
 
-See `.env.local.example` for the expected environment variable names. Never reference server-only credentials or modules from Client Components.
+- **Auth (`src/lib/auth.ts`, `src/lib/auth-client.ts`, `src/routes/api/auth/$.ts`):** Better Auth with Drizzle SQLite adapter on D1 and `tanstackStartCookies()`. Always construct auth and Drizzle instances per request (`createAuth()` / `getDb(env.DB)`), never as module-level singletons. Supports email/password (dev reset links logged to console) and Google OAuth (enabled when `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set).
+- **Database (`src/db/schema.ts`, `src/db/index.ts`):** Drizzle ORM targeting SQLite/D1. Currently contains Better Auth tables (`user`, `session`, `account`, `verification`). MVP domain tables will be added next.
+- **eBay Browse API (`src/lib/ebay.ts`):** Server-side helper exporting `searchActiveListings()` (active asking prices, not sold comps). Caches the OAuth `client_credentials` token in `env.APP_CACHE` (KV) instead of module-level memory.
+- **Card Photos (`src/lib/r2.ts`):** Helper for the 2-slot (`front` / `back`) R2 photo layout.
+- **Styling (`src/styles/app.css`, `src/components/ui/`):** Tailwind CSS v4 (CSS-first via `@tailwindcss/vite`) + shadcn/ui (`components.json`). Path alias `@/*` maps to `./src/*`.
 
 ## Conventions
 
-- **Path alias**: `@/*` maps to the repo root (`tsconfig.json`), e.g. `@/lib/ebay`.
-- **Styling**: Tailwind CSS v4, configured CSS-first via `@import "tailwindcss"` in `app/globals.css` (no `tailwind.config.js`).
-- **ESLint React Hooks rules**: `eslint-config-next`'s `core-web-vitals` pulls in `eslint-plugin-react-hooks` v7, which enables `react-hooks/set-state-in-effect` and `react-hooks/set-state-in-render` as hard errors.
-
-## Important
-
-This project pins **Next.js 16.2.10**, newer than most training data — check `node_modules/next/dist/docs/` before assuming an API or convention from an older Next.js version still applies.
+- Keep server-only modules (`cloudflare:workers`, `src/lib/auth.ts`, `src/lib/ebay.ts`, `src/lib/r2.ts`, `src/db/`) out of client bundles.
+- Use `src/styles/app.css` CSS variables as the source of truth for theme tokens when iterating on Figma designs.
+- Do not touch `.cloudflare/` or `.wrangler/` manually; `vite.config.ts` ignores them to prevent HMR loops during local D1 writes.
