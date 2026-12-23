@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Sports Card Tracker",
-  description: "Track your sports card collection's cost, value, and gain or loss.",
+  description: "Sports card collection tracker.",
 };
 
 export default function RootLayout({

@@ -7,7 +7,7 @@ let client: SupabaseClient | null = null;
 
 // Server-only admin client using the service-role key, which bypasses Row
 // Level Security. Callers are responsible for scoping every query to the
-// authenticated user (see lib/cards-db.ts) — this client trusts its caller.
+// authenticated user — this client trusts its caller.
 export function getSupabaseAdmin(): SupabaseClient {
   if (client) return client;
 

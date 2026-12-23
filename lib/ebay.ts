@@ -1,12 +1,10 @@
 import "server-only";
-import type { ValuationComp } from "./types";
 
 const TOKEN_URL = "https://api.ebay.com/identity/v1/oauth2/token";
 const SEARCH_URL = "https://api.ebay.com/buy/browse/v1/item_summary/search";
 
-// Module-level singleton cache for the OAuth token, mirroring the
-// cachedCards pattern in hooks/useCards.ts — avoids re-authenticating on
-// every request within the token's lifetime.
+// Module-level singleton cache for the OAuth token — avoids re-authenticating
+// on every request within the token's lifetime.
 let cachedToken: { value: string; expiresAt: number } | null = null;
 
 async function getAccessToken(): Promise<string> {
@@ -54,8 +52,17 @@ async function getAccessToken(): Promise<string> {
   return cachedToken.value;
 }
 
+export interface EbayListing {
+  title: string;
+  price: number;
+  currency: string;
+  url: string;
+  imageUrl?: string;
+}
+
 export interface EbaySearchOptions {
   limit?: number;
+  categoryIds?: string;
 }
 
 // Searches active eBay listings via the Browse API. Note: this returns
@@ -64,14 +71,16 @@ export interface EbaySearchOptions {
 // independent developers as of this writing.
 export async function searchActiveListings(
   query: string,
-  { limit = 50 }: EbaySearchOptions = {}
-): Promise<ValuationComp[]> {
+  { limit = 50, categoryIds = "212" }: EbaySearchOptions = {}
+): Promise<EbayListing[]> {
   const token = await getAccessToken();
 
   const url = new URL(SEARCH_URL);
   url.searchParams.set("q", query);
   url.searchParams.set("limit", String(limit));
-  url.searchParams.set("category_ids", "212"); // Sports Trading Cards
+  if (categoryIds) {
+    url.searchParams.set("category_ids", categoryIds); // Default: Sports Trading Cards
+  }
 
   const response = await fetch(url, {
     headers: {
@@ -88,7 +97,7 @@ export async function searchActiveListings(
   const itemSummaries: unknown[] = data.itemSummaries ?? [];
 
   return itemSummaries
-    .map((item): ValuationComp | null => {
+    .map((item): EbayListing | null => {
       const summary = item as Record<string, unknown>;
       const price = summary.price as { value?: string; currency?: string } | undefined;
       const value = price?.value ? Number(price.value) : NaN;
@@ -104,5 +113,5 @@ export async function searchActiveListings(
         imageUrl: image?.imageUrl,
       };
     })
-    .filter((comp): comp is ValuationComp => comp !== null);
+    .filter((comp): comp is EbayListing => comp !== null);
 }
