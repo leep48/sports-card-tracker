@@ -1,28 +1,24 @@
-import "server-only";
+import { env } from "cloudflare:workers";
 
 const TOKEN_URL = "https://api.ebay.com/identity/v1/oauth2/token";
 const SEARCH_URL = "https://api.ebay.com/buy/browse/v1/item_summary/search";
-
-// Module-level singleton cache for the OAuth token — avoids re-authenticating
-// on every request within the token's lifetime.
-let cachedToken: { value: string; expiresAt: number } | null = null;
+const TOKEN_CACHE_KEY = "ebay:oauth_token";
 
 async function getAccessToken(): Promise<string> {
-  if (cachedToken && cachedToken.expiresAt > Date.now()) {
-    return cachedToken.value;
+  const cached = await env.APP_CACHE.get(TOKEN_CACHE_KEY);
+  if (cached) {
+    return cached;
   }
 
-  const clientId = process.env.EBAY_CLIENT_ID;
-  const clientSecret = process.env.EBAY_CLIENT_SECRET;
+  const clientId = env.EBAY_CLIENT_ID;
+  const clientSecret = env.EBAY_CLIENT_SECRET;
   if (!clientId || !clientSecret) {
     throw new Error(
       "Missing EBAY_CLIENT_ID / EBAY_CLIENT_SECRET environment variables."
     );
   }
 
-  const credentials = Buffer.from(`${clientId}:${clientSecret}`).toString(
-    "base64"
-  );
+  const credentials = btoa(`${clientId}:${clientSecret}`);
 
   const response = await fetch(TOKEN_URL, {
     method: "POST",
@@ -40,16 +36,23 @@ async function getAccessToken(): Promise<string> {
     throw new Error(`eBay OAuth token request failed: ${response.status}`);
   }
 
-  const data = await response.json();
-  const expiresInMs = (data.expires_in ?? 0) * 1000;
-
-  cachedToken = {
-    value: data.access_token,
-    // Refresh a little early to avoid edge-of-expiry failures.
-    expiresAt: Date.now() + expiresInMs - 60_000,
+  const data = (await response.json()) as {
+    access_token?: string;
+    expires_in?: number;
   };
+  if (!data.access_token) {
+    throw new Error("eBay OAuth response did not include an access_token.");
+  }
 
-  return cachedToken.value;
+  const expiresInSeconds = data.expires_in ?? 0;
+  // Refresh a little early to avoid edge-of-expiry failures.
+  // Workers KV requires expirationTtl >= 60.
+  const ttl = Math.max(60, expiresInSeconds - 60);
+  await env.APP_CACHE.put(TOKEN_CACHE_KEY, data.access_token, {
+    expirationTtl: ttl,
+  });
+
+  return data.access_token;
 }
 
 export interface EbayListing {
@@ -93,13 +96,15 @@ export async function searchActiveListings(
     throw new Error(`eBay Browse search failed: ${response.status}`);
   }
 
-  const data = await response.json();
-  const itemSummaries: unknown[] = data.itemSummaries ?? [];
+  const data = (await response.json()) as { itemSummaries?: unknown[] };
+  const itemSummaries = data.itemSummaries ?? [];
 
   return itemSummaries
     .map((item): EbayListing | null => {
       const summary = item as Record<string, unknown>;
-      const price = summary.price as { value?: string; currency?: string } | undefined;
+      const price = summary.price as
+        | { value?: string; currency?: string }
+        | undefined;
       const value = price?.value ? Number(price.value) : NaN;
       if (Number.isNaN(value)) return null;
 
