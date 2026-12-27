@@ -5,9 +5,12 @@ import {
   createRootRoute,
 } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import { AppShell } from "@/components/AppShell";
+import { getAuthState } from "@/server/auth";
 import appCss from "@/styles/app.css?url";
 
 export const Route = createRootRoute({
+  loader: () => getAuthState(),
   head: () => ({
     meta: [
       { charSet: "utf-8" },
@@ -23,9 +26,13 @@ export const Route = createRootRoute({
 });
 
 function RootComponent() {
+  const authState = Route.useLoaderData();
+
   return (
     <RootDocument>
-      <Outlet />
+      <AppShell authState={authState}>
+        <Outlet />
+      </AppShell>
     </RootDocument>
   );
 }

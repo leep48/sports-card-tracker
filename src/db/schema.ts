@@ -1,5 +1,15 @@
 import { sql } from "drizzle-orm";
-import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import {
+  index,
+  integer,
+  sqliteTable,
+  text,
+  uniqueIndex,
+} from "drizzle-orm/sqlite-core";
+
+// ============================================================================
+// Better Auth tables
+// ============================================================================
 
 export const user = sqliteTable("user", {
   id: text("id").primaryKey(),
@@ -89,4 +99,153 @@ export const verification = sqliteTable(
   (table) => [index("verification_identifier_idx").on(table.identifier)]
 );
 
-// MVP domain tables (e.g. cards with frontPhotoKey / backPhotoKey) will be added here next.
+// ============================================================================
+// Shared Catalog tables (seeded from Topps Checklist + Odds PDFs)
+// ============================================================================
+
+export const sets = sqliteTable("sets", {
+  id: text("id").primaryKey(),
+  slug: text("slug").notNull().unique(),
+  name: text("name").notNull(),
+  season: text("season").notNull(),
+  manufacturer: text("manufacturer").notNull(),
+  sport: text("sport").notNull(),
+});
+
+export const packFormats = sqliteTable(
+  "pack_formats",
+  {
+    id: text("id").primaryKey(),
+    setId: text("set_id")
+      .notNull()
+      .references(() => sets.id, { onDelete: "cascade" }),
+    slug: text("slug").notNull(),
+    name: text("name").notNull(),
+    sortOrder: integer("sort_order").notNull(),
+  },
+  (table) => [
+    uniqueIndex("pack_formats_set_slug_idx").on(table.setId, table.slug),
+  ]
+);
+
+export const subsets = sqliteTable(
+  "subsets",
+  {
+    id: text("id").primaryKey(),
+    setId: text("set_id")
+      .notNull()
+      .references(() => sets.id, { onDelete: "cascade" }),
+    slug: text("slug").notNull(),
+    name: text("name").notNull(),
+    category: text("category", {
+      enum: ["base", "insert", "autograph", "relic"],
+    }).notNull(),
+  },
+  (table) => [uniqueIndex("subsets_set_slug_idx").on(table.setId, table.slug)]
+);
+
+export const players = sqliteTable("players", {
+  id: text("id").primaryKey(),
+  slug: text("slug").notNull().unique(),
+  name: text("name").notNull(),
+});
+
+export const cards = sqliteTable(
+  "cards",
+  {
+    id: text("id").primaryKey(),
+    setId: text("set_id")
+      .notNull()
+      .references(() => sets.id, { onDelete: "cascade" }),
+    subsetId: text("subset_id")
+      .notNull()
+      .references(() => subsets.id, { onDelete: "cascade" }),
+    playerId: text("player_id")
+      .notNull()
+      .references(() => players.id, { onDelete: "cascade" }),
+    cardNumber: text("card_number").notNull(),
+    team: text("team").notNull(),
+    isRookie: integer("is_rookie", { mode: "boolean" })
+      .default(false)
+      .notNull(),
+    frontImageKey: text("front_image_key"),
+    backImageKey: text("back_image_key"),
+  },
+  (table) => [
+    uniqueIndex("cards_subset_number_idx").on(
+      table.subsetId,
+      table.cardNumber
+    ),
+    index("cards_setId_idx").on(table.setId),
+    index("cards_playerId_idx").on(table.playerId),
+  ]
+);
+
+export const parallels = sqliteTable(
+  "parallels",
+  {
+    id: text("id").primaryKey(),
+    subsetId: text("subset_id")
+      .notNull()
+      .references(() => subsets.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    printRun: integer("print_run"),
+    colorHex: text("color_hex").notNull(),
+    sortOrder: integer("sort_order").notNull(),
+  },
+  (table) => [
+    uniqueIndex("parallels_subset_name_idx").on(table.subsetId, table.name),
+  ]
+);
+
+export const parallelOdds = sqliteTable(
+  "parallel_odds",
+  {
+    id: text("id").primaryKey(),
+    parallelId: text("parallel_id")
+      .notNull()
+      .references(() => parallels.id, { onDelete: "cascade" }),
+    packFormatId: text("pack_format_id")
+      .notNull()
+      .references(() => packFormats.id, { onDelete: "cascade" }),
+    oddsText: text("odds_text").notNull(),
+    oddsDenominator: integer("odds_denominator").notNull(),
+  },
+  (table) => [
+    uniqueIndex("parallel_odds_parallel_pack_idx").on(
+      table.parallelId,
+      table.packFormatId
+    ),
+  ]
+);
+
+// ============================================================================
+// Personal Collection table (1 row = 1 physical card copy)
+// ============================================================================
+
+export const userCards = sqliteTable(
+  "user_cards",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    cardId: text("card_id")
+      .notNull()
+      .references(() => cards.id, { onDelete: "cascade" }),
+    parallelId: text("parallel_id")
+      .notNull()
+      .references(() => parallels.id, { onDelete: "cascade" }),
+    createdAt: integer("created_at", { mode: "timestamp_ms" })
+      .default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
+      .notNull(),
+  },
+  (table) => [
+    index("user_cards_userId_idx").on(table.userId),
+    index("user_cards_user_card_parallel_idx").on(
+      table.userId,
+      table.cardId,
+      table.parallelId
+    ),
+  ]
+);
