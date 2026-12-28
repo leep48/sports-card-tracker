@@ -12,7 +12,6 @@ import {
   CardContent,
   CardDescription,
   CardHeader,
-  CardTitle,
 } from "@/components/ui/card";
 import {
   Dialog,
@@ -32,6 +31,16 @@ import {
 
 export const Route = createFileRoute("/collection")({
   loader: () => getMyCollection(),
+  head: () => ({
+    meta: [
+      { title: "My Collection — Sports Card Tracker" },
+      {
+        name: "description",
+        content:
+          "Manage your raw sports cards, track duplicate copies, and inspect parallel pack odds.",
+      },
+    ],
+  }),
   component: CollectionPage,
 });
 
@@ -83,9 +92,12 @@ function CollectionPage() {
       <div className="mx-auto flex max-w-md flex-col justify-center py-8 sm:py-14">
         <Card>
           <CardHeader className="text-center">
-            <CardTitle className="text-xl">
+            <h1
+              data-slot="card-title"
+              className="text-xl leading-none font-semibold"
+            >
               Sign in to view your collection
-            </CardTitle>
+            </h1>
             <CardDescription>
               Create a free account with email and password or sign in with
               Google to start tracking your cards.
@@ -177,6 +189,10 @@ function CollectionPage() {
           <div className="relative w-full sm:max-w-xs">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
+              id="collection-card-search"
+              name="collectionSearch"
+              type="search"
+              aria-label="Search owned cards by player, parallel, or card number"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search player, parallel, card #..."
@@ -241,7 +257,7 @@ function CollectionPage() {
                 <button
                   type="button"
                   onClick={() => setSelectedKey(item.key)}
-                  className="group relative text-left focus:outline-none"
+                  className="group relative rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 >
                   <CardVisual
                     playerName={item.playerName}
@@ -364,6 +380,7 @@ function CollectionPage() {
                     <ParallelOddsList
                       hobbyOdds={selectedItem.hobbyOdds}
                       allOdds={selectedItem.allOdds}
+                      contextLabel={selectedItem.parallelName}
                       defaultExpanded
                     />
                   </div>
@@ -380,6 +397,7 @@ function CollectionPage() {
                           variant="outline"
                           className="size-8"
                           disabled={busyKey === selectedItem.key}
+                          aria-label={`Remove one ${selectedItem.playerName} ${selectedItem.parallelName}`}
                           onClick={() => handleRemoveOne(selectedItem)}
                         >
                           <Minus className="size-3.5" />
@@ -393,6 +411,7 @@ function CollectionPage() {
                           variant="outline"
                           className="size-8"
                           disabled={busyKey === selectedItem.key}
+                          aria-label={`Add one ${selectedItem.playerName} ${selectedItem.parallelName}`}
                           onClick={() => handleAddOne(selectedItem)}
                         >
                           <Plus className="size-3.5" />

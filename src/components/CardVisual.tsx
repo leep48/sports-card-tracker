@@ -56,6 +56,10 @@ export function CardVisual({
         <img
           src={`/api/images/${activeKey}`}
           alt={`${playerName} ${cardNumber} (${side})`}
+          width={500}
+          height={700}
+          loading="lazy"
+          decoding="async"
           className="h-full w-full object-cover"
         />
         {parallelName && (

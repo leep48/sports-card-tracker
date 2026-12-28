@@ -5,12 +5,14 @@ import type { PackOddsEntry } from "@/lib/types";
 interface ParallelOddsListProps {
   hobbyOdds: string | null;
   allOdds: PackOddsEntry[];
+  contextLabel?: string;
   defaultExpanded?: boolean;
 }
 
 export function ParallelOddsList({
   hobbyOdds,
   allOdds,
+  contextLabel,
   defaultExpanded = false,
 }: ParallelOddsListProps) {
   const [expanded, setExpanded] = useState(defaultExpanded);
@@ -32,8 +34,14 @@ export function ParallelOddsList({
         {allOdds.length > 1 && (
           <button
             type="button"
+            aria-expanded={expanded}
+            aria-label={
+              contextLabel
+                ? `${expanded ? "Hide" : "Show"} all ${allOdds.length} pack odds for ${contextLabel}`
+                : undefined
+            }
             onClick={() => setExpanded((prev) => !prev)}
-            className="inline-flex items-center gap-0.5 font-medium text-foreground underline decoration-border underline-offset-2 hover:decoration-foreground"
+            className="inline-flex items-center gap-0.5 rounded-sm font-medium text-foreground underline decoration-border underline-offset-2 hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {expanded ? (
               <>

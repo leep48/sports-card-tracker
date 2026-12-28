@@ -35,9 +35,25 @@ export const Route = createFileRoute("/api/images/$")({
           "Content-Type",
           object.httpMetadata?.contentType ?? "application/octet-stream"
         );
-        headers.set("Cache-Control", "public, max-age=3600");
+        headers.set(
+          "Cache-Control",
+          "public, max-age=86400, stale-while-revalidate=604800"
+        );
         if (object.httpEtag) {
           headers.set("ETag", object.httpEtag);
+          const ifNoneMatch = request.headers.get("if-none-match");
+          if (ifNoneMatch) {
+            const normalize = (tag: string) =>
+              tag.trim().replace(/^W\//i, "");
+            const target = normalize(object.httpEtag);
+            const matches = ifNoneMatch
+              .split(",")
+              .some((part) => normalize(part) === target || part.trim() === "*");
+            if (matches) {
+              await object.body?.cancel();
+              return new Response(null, { status: 304, headers });
+            }
+          }
         }
 
         return new Response(object.body, { headers });
