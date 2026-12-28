@@ -4,6 +4,7 @@ import { getRequestHeaders } from "@tanstack/react-start/server";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import {
+  cardVariantImages,
   cards,
   packFormats,
   parallelOdds,
@@ -90,8 +91,10 @@ export const getMyCollection = createServerFn({ method: "GET" }).handler(
         cardNumber: cards.cardNumber,
         team: cards.team,
         isRookie: cards.isRookie,
-        frontImageKey: cards.frontImageKey,
-        backImageKey: cards.backImageKey,
+        frontThumbKey: cardVariantImages.frontThumbKey,
+        frontImageKey: cardVariantImages.frontImageKey,
+        backThumbKey: cardVariantImages.backThumbKey,
+        backImageKey: cardVariantImages.backImageKey,
         playerName: players.name,
         setName: sets.name,
         setSlug: sets.slug,
@@ -108,6 +111,13 @@ export const getMyCollection = createServerFn({ method: "GET" }).handler(
       .innerJoin(sets, eq(cards.setId, sets.id))
       .innerJoin(subsets, eq(cards.subsetId, subsets.id))
       .innerJoin(parallels, eq(userCards.parallelId, parallels.id))
+      .leftJoin(
+        cardVariantImages,
+        and(
+          eq(cardVariantImages.cardId, userCards.cardId),
+          eq(cardVariantImages.parallelId, userCards.parallelId)
+        )
+      )
       .where(eq(userCards.userId, session.user.id))
       .orderBy(desc(userCards.createdAt));
 
@@ -168,7 +178,9 @@ export const getMyCollection = createServerFn({ method: "GET" }).handler(
         cardNumber: row.cardNumber,
         team: row.team,
         isRookie: row.isRookie,
+        frontThumbKey: row.frontThumbKey,
         frontImageKey: row.frontImageKey,
+        backThumbKey: row.backThumbKey,
         backImageKey: row.backImageKey,
         playerName: row.playerName,
         setName: row.setName,

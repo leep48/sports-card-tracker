@@ -4,6 +4,7 @@ import { getRequestHeaders } from "@tanstack/react-start/server";
 import { asc, eq, inArray } from "drizzle-orm";
 import { getDb } from "@/db";
 import {
+  cardVariantImages,
   cards,
   packFormats,
   parallelOdds,
@@ -17,8 +18,10 @@ import { createAuth } from "@/lib/auth";
 import type {
   PackOddsEntry,
   ParallelWithOdds,
+  SetCardItem,
   SetDetailData,
   SetListItem,
+  VariantImageKeys,
 } from "@/lib/types";
 
 export const listSets = createServerFn({ method: "GET" }).handler(
@@ -122,8 +125,6 @@ export const getSetDetail = createServerFn({ method: "GET" })
         cardNumber: cards.cardNumber,
         team: cards.team,
         isRookie: cards.isRookie,
-        frontImageKey: cards.frontImageKey,
-        backImageKey: cards.backImageKey,
       })
       .from(cards)
       .innerJoin(subsets, eq(cards.subsetId, subsets.id))
@@ -192,6 +193,69 @@ export const getSetDetail = createServerFn({ method: "GET" })
       }
     }
 
+    const imagesByVariant: Record<string, VariantImageKeys> = {};
+    if (setCards.length > 0) {
+      const cardIds = setCards.map((c) => c.id);
+      const imageRows = await db
+        .select({
+          cardId: cardVariantImages.cardId,
+          parallelId: cardVariantImages.parallelId,
+          frontThumbKey: cardVariantImages.frontThumbKey,
+          frontImageKey: cardVariantImages.frontImageKey,
+          backThumbKey: cardVariantImages.backThumbKey,
+          backImageKey: cardVariantImages.backImageKey,
+        })
+        .from(cardVariantImages)
+        .where(inArray(cardVariantImages.cardId, cardIds));
+
+      for (const row of imageRows) {
+        if (
+          !row.frontThumbKey &&
+          !row.frontImageKey &&
+          !row.backThumbKey &&
+          !row.backImageKey
+        ) {
+          continue;
+        }
+        imagesByVariant[`${row.cardId}:${row.parallelId}`] = {
+          frontThumbKey: row.frontThumbKey,
+          frontImageKey: row.frontImageKey,
+          backThumbKey: row.backThumbKey,
+          backImageKey: row.backImageKey,
+        };
+      }
+    }
+
+    const cardsWithCover: SetCardItem[] = setCards.map((card) => {
+      const subsetParallels = parallelsBySubset[card.subsetId] ?? [];
+      let coverImage: VariantImageKeys | null = null;
+
+      const baseParallel = subsetParallels.find(
+        (p) => p.name.toLowerCase() === "base"
+      );
+      if (baseParallel) {
+        const baseImg = imagesByVariant[`${card.id}:${baseParallel.id}`];
+        if (baseImg && (baseImg.frontImageKey || baseImg.frontThumbKey)) {
+          coverImage = baseImg;
+        }
+      }
+
+      if (!coverImage) {
+        for (const par of subsetParallels) {
+          const parImg = imagesByVariant[`${card.id}:${par.id}`];
+          if (parImg && (parImg.frontImageKey || parImg.frontThumbKey)) {
+            coverImage = parImg;
+            break;
+          }
+        }
+      }
+
+      return {
+        ...card,
+        coverImage,
+      };
+    });
+
     const ownedByVariant: Record<string, number> = {};
     if (session && setCards.length > 0) {
       const cardIds = setCards.map((c) => c.id);
@@ -214,8 +278,9 @@ export const getSetDetail = createServerFn({ method: "GET" })
     return {
       set: setRow,
       subsets: setSubsets,
-      cards: setCards,
+      cards: cardsWithCover,
       parallelsBySubset,
+      imagesByVariant,
       ownedByVariant,
     };
   });

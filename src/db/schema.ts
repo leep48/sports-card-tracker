@@ -168,8 +168,6 @@ export const cards = sqliteTable(
     isRookie: integer("is_rookie", { mode: "boolean" })
       .default(false)
       .notNull(),
-    frontImageKey: text("front_image_key"),
-    backImageKey: text("back_image_key"),
   },
   (table) => [
     uniqueIndex("cards_subset_number_idx").on(
@@ -216,6 +214,34 @@ export const parallelOdds = sqliteTable(
       table.parallelId,
       table.packFormatId
     ),
+  ]
+);
+
+export const cardVariantImages = sqliteTable(
+  "card_variant_images",
+  {
+    id: text("id").primaryKey(),
+    cardId: text("card_id")
+      .notNull()
+      .references(() => cards.id, { onDelete: "cascade" }),
+    parallelId: text("parallel_id")
+      .notNull()
+      .references(() => parallels.id, { onDelete: "cascade" }),
+    frontThumbKey: text("front_thumb_key"),
+    frontImageKey: text("front_image_key"),
+    backThumbKey: text("back_thumb_key"),
+    backImageKey: text("back_image_key"),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" })
+      .default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex("card_variant_images_card_parallel_idx").on(
+      table.cardId,
+      table.parallelId
+    ),
+    index("card_variant_images_cardId_idx").on(table.cardId),
   ]
 );
 

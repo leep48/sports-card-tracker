@@ -89,17 +89,15 @@ for (const ply of PLAYERS) {
 
 for (const card of CARDS) {
   statements.push({
-    sql: `INSERT INTO cards (id, set_id, subset_id, player_id, card_number, team, is_rookie, front_image_key, back_image_key)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    sql: `INSERT INTO cards (id, set_id, subset_id, player_id, card_number, team, is_rookie)
+          VALUES (?, ?, ?, ?, ?, ?, ?)
           ON CONFLICT(id) DO UPDATE SET
             set_id = excluded.set_id,
             subset_id = excluded.subset_id,
             player_id = excluded.player_id,
             card_number = excluded.card_number,
             team = excluded.team,
-            is_rookie = excluded.is_rookie,
-            front_image_key = COALESCE(excluded.front_image_key, cards.front_image_key),
-            back_image_key = COALESCE(excluded.back_image_key, cards.back_image_key)`,
+            is_rookie = excluded.is_rookie`,
     params: [
       card.id,
       SET_DATA.id,
@@ -108,8 +106,6 @@ for (const card of CARDS) {
       card.cardNumber,
       card.team,
       card.isRookie ? "1" : "0",
-      card.frontImageKey,
-      card.backImageKey,
     ],
   });
 }

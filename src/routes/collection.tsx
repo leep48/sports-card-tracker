@@ -266,8 +266,8 @@ function CollectionPage() {
                     subsetName={item.subsetName}
                     subsetCategory={item.subsetCategory}
                     isRookie={item.isRookie}
-                    frontImageKey={item.frontImageKey}
-                    backImageKey={item.backImageKey}
+                    frontImageKey={item.frontThumbKey ?? item.frontImageKey}
+                    backImageKey={item.backThumbKey ?? item.backImageKey}
                     parallelName={item.parallelName}
                     printRun={item.printRun}
                     colorHex={item.colorHex}
@@ -351,8 +351,12 @@ function CollectionPage() {
                     subsetName={selectedItem.subsetName}
                     subsetCategory={selectedItem.subsetCategory}
                     isRookie={selectedItem.isRookie}
-                    frontImageKey={selectedItem.frontImageKey}
-                    backImageKey={selectedItem.backImageKey}
+                    frontImageKey={
+                      selectedItem.frontImageKey ?? selectedItem.frontThumbKey
+                    }
+                    backImageKey={
+                      selectedItem.backImageKey ?? selectedItem.backThumbKey
+                    }
                     parallelName={selectedItem.parallelName}
                     printRun={selectedItem.printRun}
                     colorHex={selectedItem.colorHex}
