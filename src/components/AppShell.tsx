@@ -96,17 +96,23 @@ export function AppShell({ authState, children }: AppShellProps) {
   return (
     <AuthModalContext.Provider value={{ openAuthModal, authState }}>
       <div className="flex min-h-screen flex-col bg-background text-foreground">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-background focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-foreground focus:shadow-md focus:ring-2 focus:ring-ring"
+        >
+          Skip to main content
+        </a>
         <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
           <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
             <div className="flex items-center gap-6 min-w-0">
               <Link
                 to="/"
-                className="flex shrink-0 items-center gap-2 text-sm font-semibold tracking-tight"
+                className="flex shrink-0 items-center gap-2 rounded-md text-sm font-semibold tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span className="flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground">
                   <Layers className="size-4" />
                 </span>
-                <span className="hidden sm:inline">Sports Card Tracker</span>
+                <span className="sr-only sm:not-sr-only">Sports Card Tracker</span>
               </Link>
 
               <nav
@@ -173,7 +179,10 @@ export function AppShell({ authState, children }: AppShellProps) {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
+        <main
+          id="main-content"
+          className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6"
+        >
           {children}
         </main>
 

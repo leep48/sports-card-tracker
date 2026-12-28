@@ -16,6 +16,11 @@ export const Route = createRootRoute({
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Sports Card Tracker" },
+      {
+        name: "description",
+        content:
+          "Track your 2026-27 Topps NBA Flagship rookie card collection, parallel print runs, and pack odds across all 14 formats.",
+      },
     ],
     links: [
       { rel: "stylesheet", href: appCss },

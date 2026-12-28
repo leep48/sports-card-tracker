@@ -14,6 +14,16 @@ import { getHomepageSummary } from "@/server/collection";
 
 export const Route = createFileRoute("/")({
   loader: () => getHomepageSummary(),
+  head: () => ({
+    meta: [
+      { title: "Sports Card Tracker — 2026-27 Topps NBA Flagship" },
+      {
+        name: "description",
+        content:
+          "Browse 2026-27 Topps NBA Flagship rookie checklists, parallel print runs, and pack odds across all 14 formats, and track your raw card collection.",
+      },
+    ],
+  }),
   component: HomePage,
 });
 

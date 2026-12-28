@@ -14,6 +14,16 @@ import { listSets } from "@/server/catalog";
 
 export const Route = createFileRoute("/sets/")({
   loader: () => listSets(),
+  head: () => ({
+    meta: [
+      { title: "Sets — Sports Card Tracker" },
+      {
+        name: "description",
+        content:
+          "Browse tracked sports card sets, rookie checklists, parallels, and Topps pack odds.",
+      },
+    ],
+  }),
   component: SetsIndexPage,
 });
 
@@ -47,7 +57,7 @@ function SetsIndexPage() {
               key={set.id}
               to="/sets/$slug"
               params={{ slug: set.slug }}
-              className="group block focus:outline-none"
+              className="group block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             >
               <Card className="h-full transition-colors group-hover:border-primary/60">
                 <CardHeader className="space-y-2">

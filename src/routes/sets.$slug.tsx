@@ -20,6 +20,21 @@ import { addCardToCollection } from "@/server/collection";
 
 export const Route = createFileRoute("/sets/$slug")({
   loader: ({ params }) => getSetDetail({ data: { slug: params.slug } }),
+  head: ({ loaderData }) => ({
+    meta: [
+      {
+        title: loaderData
+          ? `${loaderData.set.name} — Sports Card Tracker`
+          : "Set Not Found — Sports Card Tracker",
+      },
+      {
+        name: "description",
+        content: loaderData
+          ? `Browse ${loaderData.set.name} rookie cards, parallel print runs, and pack odds across all 14 Topps formats.`
+          : "Browse tracked sports card sets and rookie checklists.",
+      },
+    ],
+  }),
   component: SetDetailPage,
 });
 
@@ -142,7 +157,8 @@ function SetDetailPage() {
       <div className="space-y-3">
         <Link
           to="/sets"
-          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+          activeOptions={{ exact: true }}
+          className="inline-flex items-center gap-1.5 rounded-sm text-sm text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <ArrowLeft className="size-4" />
           Back to Sets
@@ -179,6 +195,10 @@ function SetDetailPage() {
         <div className="relative w-full sm:max-w-xs">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
+            id="set-card-search"
+            name="cardSearch"
+            type="search"
+            aria-label="Search player, team, or card number"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search player, team, card #..."
@@ -230,7 +250,7 @@ function SetDetailPage() {
                   setPreviewParallelId(null);
                   setFeedback(null);
                 }}
-                className="group flex flex-col gap-2 text-left focus:outline-none"
+                className="group flex flex-col gap-2 rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
               >
                 <div className="relative">
                   <CardVisual
@@ -345,6 +365,7 @@ function SetDetailPage() {
                         <div
                           key={parallel.id}
                           onMouseEnter={() => setPreviewParallelId(parallel.id)}
+                          onFocus={() => setPreviewParallelId(parallel.id)}
                           className="space-y-2 p-3 transition-colors hover:bg-muted/30"
                         >
                           <div className="flex items-start justify-between gap-3">
@@ -374,6 +395,7 @@ function SetDetailPage() {
                               <ParallelOddsList
                                 hobbyOdds={parallel.hobbyOdds}
                                 allOdds={parallel.allOdds}
+                                contextLabel={parallel.name}
                               />
                             </div>
 
@@ -381,6 +403,7 @@ function SetDetailPage() {
                               type="button"
                               size="sm"
                               disabled={isAdding}
+                              aria-label={`Add ${selectedCard.playerName} ${parallel.name}`}
                               onClick={() =>
                                 handleAddClick(selectedCard, parallel)
                               }

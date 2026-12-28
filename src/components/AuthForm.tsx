@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -17,6 +17,9 @@ export function AuthForm({
   initialMode = "sign-in",
   onAuthenticated,
 }: AuthFormProps) {
+  const idPrefix = useId();
+  const emailId = `${idPrefix}-email`;
+  const passwordId = `${idPrefix}-password`;
   const [mode, setMode] = useState<"sign-in" | "sign-up">(initialMode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -99,9 +102,10 @@ export function AuthForm({
 
       <form className="space-y-3" onSubmit={handleSubmit}>
         <div className="space-y-1.5">
-          <Label htmlFor="auth-email">Email</Label>
+          <Label htmlFor={emailId}>Email</Label>
           <Input
-            id="auth-email"
+            id={emailId}
+            name="email"
             type="email"
             autoComplete="email"
             required
@@ -112,9 +116,10 @@ export function AuthForm({
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="auth-password">Password</Label>
+          <Label htmlFor={passwordId}>Password</Label>
           <Input
-            id="auth-password"
+            id={passwordId}
+            name="password"
             type="password"
             autoComplete={
               mode === "sign-up" ? "new-password" : "current-password"
