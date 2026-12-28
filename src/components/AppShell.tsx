@@ -50,9 +50,14 @@ interface AppShellProps {
 }
 
 const NAV_LINKS = [
-  { to: "/", label: "Homepage", matchExact: true },
-  { to: "/sets", label: "Sets", matchExact: false },
-  { to: "/collection", label: "My Collection", matchExact: false },
+  { to: "/", label: "Homepage", shortLabel: "Home", matchExact: true },
+  { to: "/sets", label: "Sets", shortLabel: "Sets", matchExact: false },
+  {
+    to: "/collection",
+    label: "My Collection",
+    shortLabel: "Collection",
+    matchExact: false,
+  },
 ] as const;
 
 export function AppShell({ authState, children }: AppShellProps) {
@@ -103,8 +108,8 @@ export function AppShell({ authState, children }: AppShellProps) {
           Skip to main content
         </a>
         <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
-          <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-            <div className="flex items-center gap-6 min-w-0">
+          <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6">
+            <div className="flex min-w-0 items-center gap-2 sm:gap-6">
               <Link
                 to="/"
                 className="flex shrink-0 items-center gap-2 rounded-md text-sm font-semibold tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -116,7 +121,7 @@ export function AppShell({ authState, children }: AppShellProps) {
               </Link>
 
               <nav
-                className="flex items-center gap-1"
+                className="flex items-center gap-0.5 sm:gap-1"
                 aria-label="Primary navigation"
               >
                 {NAV_LINKS.map((link) => {
@@ -129,13 +134,20 @@ export function AppShell({ authState, children }: AppShellProps) {
                       key={link.to}
                       to={link.to}
                       className={cn(
-                        "whitespace-nowrap rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors",
+                        "whitespace-nowrap rounded-md px-2 py-2 text-xs font-medium transition-colors sm:px-2.5 sm:py-1.5 sm:text-sm",
                         isActive
                           ? "bg-secondary text-foreground"
                           : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
                       )}
                     >
-                      {link.label}
+                      {link.shortLabel === link.label ? (
+                        link.label
+                      ) : (
+                        <>
+                          <span className="sm:hidden">{link.shortLabel}</span>
+                          <span className="hidden sm:inline">{link.label}</span>
+                        </>
+                      )}
                     </Link>
                   );
                 })}
@@ -186,7 +198,7 @@ export function AppShell({ authState, children }: AppShellProps) {
           {children}
         </main>
 
-        <footer className="border-t border-border/60 py-5 text-center text-xs text-muted-foreground">
+        <footer className="border-t border-border/60 px-4 py-5 text-center text-xs text-muted-foreground">
           2026-27 Topps NBA Flagship MVP · Cloudflare Workers, D1 &amp; R2
         </footer>
       </div>
