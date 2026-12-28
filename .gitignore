@@ -40,3 +40,7 @@ yarn-error.log*
 
 # typescript
 *.tsbuildinfo
+
+# catalog card image uploads (live copies stored in Cloudflare R2)
+seed/images/*
+!seed/images/README.md
