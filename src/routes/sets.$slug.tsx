@@ -388,37 +388,30 @@ function SetDetailPage() {
                           key={parallel.id}
                           onMouseEnter={() => setPreviewParallelId(parallel.id)}
                           onFocus={() => setPreviewParallelId(parallel.id)}
-                          className="space-y-2 p-3 transition-colors hover:bg-muted/30"
+                          className="space-y-1.5 p-3 transition-colors hover:bg-muted/30"
                         >
-                          <div className="flex items-start justify-between gap-3">
-                            <div className="min-w-0 space-y-1">
-                              <div className="flex flex-wrap items-center gap-2">
-                                <span
-                                  className="size-2.5 shrink-0 rounded-full border border-border/50"
-                                  style={{ backgroundColor: parallel.colorHex }}
-                                />
-                                <span className="text-sm font-medium">
-                                  {parallel.name}
-                                </span>
-                                {printRunLabel && (
-                                  <Badge
-                                    variant="secondary"
-                                    className="font-mono text-xs"
-                                  >
-                                    {printRunLabel}
-                                  </Badge>
-                                )}
-                                {authState.user && owned > 0 && (
-                                  <Badge className="font-mono text-xs">
-                                    ×{owned}
-                                  </Badge>
-                                )}
-                              </div>
-                              <ParallelOddsList
-                                hobbyOdds={parallel.hobbyOdds}
-                                allOdds={parallel.allOdds}
-                                contextLabel={parallel.name}
+                          <div className="flex items-center justify-between gap-3">
+                            <div className="flex min-w-0 flex-wrap items-center gap-2">
+                              <span
+                                className="size-2.5 shrink-0 rounded-full border border-border/50"
+                                style={{ backgroundColor: parallel.colorHex }}
                               />
+                              <span className="text-sm font-medium">
+                                {parallel.name}
+                              </span>
+                              {printRunLabel && (
+                                <Badge
+                                  variant="secondary"
+                                  className="font-mono text-xs"
+                                >
+                                  {printRunLabel}
+                                </Badge>
+                              )}
+                              {authState.user && owned > 0 && (
+                                <Badge className="font-mono text-xs">
+                                  ×{owned}
+                                </Badge>
+                              )}
                             </div>
 
                             <Button
@@ -434,6 +427,12 @@ function SetDetailPage() {
                               {isAdding ? "Adding..." : "Add"}
                             </Button>
                           </div>
+
+                          <ParallelOddsList
+                            hobbyOdds={parallel.hobbyOdds}
+                            allOdds={parallel.allOdds}
+                            contextLabel={parallel.name}
+                          />
                         </div>
                       );
                     })}

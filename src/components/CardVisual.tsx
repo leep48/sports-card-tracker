@@ -178,7 +178,7 @@ export function CardVisual({
   return (
     <div
       className={cn(
-        "relative flex aspect-[5/7] w-full flex-col justify-between overflow-hidden rounded-xl border-2 bg-card p-3.5 shadow-sm transition-colors",
+        "relative flex aspect-[5/7] w-full flex-col justify-between overflow-hidden rounded-xl border-2 bg-card p-2.5 shadow-sm transition-colors sm:p-3.5",
         className
       )}
       style={{
@@ -187,47 +187,49 @@ export function CardVisual({
       }}
     >
       {/* Top stripe / metadata */}
-      <div className="flex items-start justify-between gap-2">
+      <div className="flex items-center justify-between gap-1">
         <div className="flex flex-wrap items-center gap-1">
           {isRookie && (
-            <Badge className="px-1.5 py-0 text-[10px] font-semibold tracking-wider uppercase">
+            <Badge className="px-1 py-0 text-[9px] font-semibold tracking-wider uppercase sm:px-1.5 sm:text-[10px]">
               RC
             </Badge>
           )}
           <Badge
             variant="outline"
-            className="bg-background/80 px-1.5 py-0 text-[10px] uppercase tracking-wider"
+            className="bg-background/80 px-1 py-0 text-[9px] uppercase tracking-wider sm:px-1.5 sm:text-[10px]"
           >
             {subsetCategory}
           </Badge>
         </div>
-        <span className="font-mono text-[11px] font-semibold text-muted-foreground">
+        <span className="shrink-0 whitespace-nowrap font-mono text-[10px] font-semibold text-muted-foreground sm:text-[11px]">
           {cardNumber}
         </span>
       </div>
 
       {/* Center relic swatch motif */}
-      <div className="my-auto flex flex-col items-center justify-center py-4 text-center">
+      <div className="my-auto flex flex-col items-center justify-center py-1 text-center sm:py-3">
         <div
-          className="flex h-16 w-20 items-center justify-center rounded-md border border-dashed bg-background/70 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground"
+          className="flex h-10 w-14 items-center justify-center rounded-md border border-dashed bg-background/70 text-[9px] font-semibold uppercase tracking-widest text-muted-foreground sm:h-16 sm:w-20 sm:text-[10px]"
           style={{
             borderColor: colorHex,
           }}
         >
           {subsetCategory === "relic" ? "Relic" : "Card"}
         </div>
-        <div className="mt-3 text-[11px] font-medium text-muted-foreground line-clamp-2">
+        <div className="mt-1.5 line-clamp-2 text-[10px] font-medium leading-tight text-muted-foreground sm:mt-3 sm:text-[11px]">
           {subsetName}
         </div>
       </div>
 
       {/* Bottom nameplate */}
-      <div className="space-y-1.5 border-t border-border/70 pt-2.5">
+      <div className="space-y-1 border-t border-border/70 pt-1.5 sm:space-y-1.5 sm:pt-2.5">
         <div>
-          <div className="text-sm font-semibold leading-tight tracking-tight text-foreground">
+          <div className="truncate text-xs font-semibold leading-tight tracking-tight text-foreground sm:text-sm">
             {playerName}
           </div>
-          <div className="text-xs text-muted-foreground truncate">{team}</div>
+          <div className="truncate text-[11px] text-muted-foreground sm:text-xs">
+            {team}
+          </div>
         </div>
         {(parallelName || printRunLabel) && (
           <div className="flex items-center justify-between gap-1.5 pt-0.5">
