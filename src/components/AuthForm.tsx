@@ -1,3 +1,4 @@
+import { Eye, EyeOff } from "lucide-react";
 import { useId, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,6 +24,7 @@ export function AuthForm({
   const [mode, setMode] = useState<"sign-in" | "sign-up">(initialMode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -51,6 +53,7 @@ export function AuthForm({
       }
 
       setPassword("");
+      setShowPassword(false);
       await onAuthenticated?.();
     } catch {
       setError("Something went wrong. Please try again.");
@@ -107,7 +110,9 @@ export function AuthForm({
             id={emailId}
             name="email"
             type="email"
-            autoComplete="email"
+            autoComplete="username"
+            spellCheck={false}
+            enterKeyHint="next"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -117,19 +122,36 @@ export function AuthForm({
 
         <div className="space-y-1.5">
           <Label htmlFor={passwordId}>Password</Label>
-          <Input
-            id={passwordId}
-            name="password"
-            type="password"
-            autoComplete={
-              mode === "sign-up" ? "new-password" : "current-password"
-            }
-            required
-            minLength={8}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="At least 8 characters"
-          />
+          <div className="relative">
+            <Input
+              id={passwordId}
+              name="password"
+              type={showPassword ? "text" : "password"}
+              autoComplete={
+                mode === "sign-up" ? "new-password" : "current-password"
+              }
+              enterKeyHint="done"
+              required
+              minLength={8}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="At least 8 characters"
+              className="pr-10"
+            />
+            <button
+              type="button"
+              aria-pressed={showPassword}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              onClick={() => setShowPassword((prev) => !prev)}
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-sm p-1 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {showPassword ? (
+                <EyeOff className="size-4" aria-hidden="true" />
+              ) : (
+                <Eye className="size-4" aria-hidden="true" />
+              )}
+            </button>
+          </div>
         </div>
 
         {mode === "sign-up" && (

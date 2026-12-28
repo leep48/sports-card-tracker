@@ -196,7 +196,10 @@ function SetDetailPage() {
       </div>
 
       {/* Filters */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <search
+        aria-label="Filter set cards"
+        className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+      >
         <div className="relative w-full sm:max-w-xs">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
@@ -204,6 +207,10 @@ function SetDetailPage() {
             name="cardSearch"
             type="search"
             aria-label="Search player, team, or card number"
+            enterKeyHint="search"
+            spellCheck={false}
+            autoCorrect="off"
+            autoCapitalize="none"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search player, team, card #..."
@@ -232,7 +239,7 @@ function SetDetailPage() {
             </Button>
           ))}
         </div>
-      </div>
+      </search>
 
       {/* Card Grid */}
       {filteredCards.length === 0 ? (
@@ -241,7 +248,7 @@ function SetDetailPage() {
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
-          {filteredCards.map((card) => {
+          {filteredCards.map((card, index) => {
             const totalOwned = ownedCountForCard(card.id);
             const parallelCount = (data.parallelsBySubset[card.subsetId] ?? [])
               .length;
@@ -265,15 +272,12 @@ function SetDetailPage() {
                     subsetName={card.subsetName}
                     subsetCategory={card.subsetCategory}
                     isRookie={card.isRookie}
-                    frontImageKey={
-                      card.coverImage?.frontThumbKey ??
-                      card.coverImage?.frontImageKey ??
-                      null
-                    }
-                    backImageKey={
-                      card.coverImage?.backThumbKey ??
-                      card.coverImage?.backImageKey ??
-                      null
+                    frontThumbKey={card.coverImage?.frontThumbKey ?? null}
+                    frontImageKey={card.coverImage?.frontImageKey ?? null}
+                    backThumbKey={card.coverImage?.backThumbKey ?? null}
+                    backImageKey={card.coverImage?.backImageKey ?? null}
+                    loadingPriority={
+                      index === 0 ? "lcp" : index < 4 ? "eager" : "lazy"
                     }
                     className="transition-transform group-hover:-translate-y-0.5"
                   />
@@ -351,20 +355,17 @@ function SetDetailPage() {
                     subsetName={selectedCard.subsetName}
                     subsetCategory={selectedCard.subsetCategory}
                     isRookie={selectedCard.isRookie}
-                    frontImageKey={
-                      previewImage?.frontImageKey ??
-                      previewImage?.frontThumbKey ??
-                      null
-                    }
-                    backImageKey={
-                      previewImage?.backImageKey ??
-                      previewImage?.backThumbKey ??
-                      null
-                    }
+                    frontThumbKey={previewImage?.frontThumbKey ?? null}
+                    frontImageKey={previewImage?.frontImageKey ?? null}
+                    backThumbKey={previewImage?.backThumbKey ?? null}
+                    backImageKey={previewImage?.backImageKey ?? null}
                     parallelName={previewParallel?.name}
                     printRun={previewParallel?.printRun}
                     colorHex={previewParallel?.colorHex}
+                    loadingPriority="eager"
+                    sizes="200px"
                     allowFlip
+                    allowLightbox
                   />
                   <p className="mt-2 text-center text-xs text-muted-foreground">
                     Raw condition (MVP)
