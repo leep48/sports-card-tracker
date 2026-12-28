@@ -30,6 +30,13 @@ export interface ParallelWithOdds {
   allOdds: PackOddsEntry[];
 }
 
+export interface VariantImageKeys {
+  frontThumbKey: string | null;
+  frontImageKey: string | null;
+  backThumbKey: string | null;
+  backImageKey: string | null;
+}
+
 export interface SetCardItem {
   id: string;
   setId: string;
@@ -42,8 +49,7 @@ export interface SetCardItem {
   cardNumber: string;
   team: string;
   isRookie: boolean;
-  frontImageKey: string | null;
-  backImageKey: string | null;
+  coverImage: VariantImageKeys | null;
 }
 
 export interface SetListItem {
@@ -75,6 +81,7 @@ export interface SetDetailData {
   }>;
   cards: SetCardItem[];
   parallelsBySubset: Record<string, ParallelWithOdds[]>;
+  imagesByVariant: Record<string, VariantImageKeys>;
   ownedByVariant: Record<string, number>;
 }
 
@@ -86,7 +93,9 @@ export interface CollectionItem {
   cardNumber: string;
   team: string;
   isRookie: boolean;
+  frontThumbKey: string | null;
   frontImageKey: string | null;
+  backThumbKey: string | null;
   backImageKey: string | null;
   playerName: string;
   setName: string;

@@ -15,6 +15,13 @@
       "when": 1798349429305,
       "tag": "0001_regular_peter_quill",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1798490523355,
+      "tag": "0002_misty_warbound",
+      "breakpoints": true
     }
   ]
 }

@@ -132,8 +132,6 @@ export const CARDS = [
     cardNumber: "RRR-AD",
     team: "Washington Wizards",
     isRookie: true,
-    frontImageKey: null,
-    backImageKey: null,
   },
   {
     id: "card_2627_ro_ag",
@@ -142,8 +140,6 @@ export const CARDS = [
     cardNumber: "RO-AG",
     team: "Toronto Raptors",
     isRookie: true,
-    frontImageKey: null,
-    backImageKey: null,
   },
 ];
 

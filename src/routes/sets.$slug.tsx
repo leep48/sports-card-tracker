@@ -76,6 +76,11 @@ function SetDetailPage() {
     );
   }, [selectedCardParallels, previewParallelId]);
 
+  const previewImage = useMemo(() => {
+    if (!data || !selectedCard || !previewParallel) return null;
+    return data.imagesByVariant[`${selectedCard.id}:${previewParallel.id}`] ?? null;
+  }, [data, selectedCard, previewParallel]);
+
   const filteredCards = useMemo(() => {
     if (!data) return [];
     const q = query.trim().toLowerCase();
@@ -260,8 +265,16 @@ function SetDetailPage() {
                     subsetName={card.subsetName}
                     subsetCategory={card.subsetCategory}
                     isRookie={card.isRookie}
-                    frontImageKey={card.frontImageKey}
-                    backImageKey={card.backImageKey}
+                    frontImageKey={
+                      card.coverImage?.frontThumbKey ??
+                      card.coverImage?.frontImageKey ??
+                      null
+                    }
+                    backImageKey={
+                      card.coverImage?.backThumbKey ??
+                      card.coverImage?.backImageKey ??
+                      null
+                    }
                     className="transition-transform group-hover:-translate-y-0.5"
                   />
                   {authState.user && totalOwned > 0 && (
@@ -338,8 +351,16 @@ function SetDetailPage() {
                     subsetName={selectedCard.subsetName}
                     subsetCategory={selectedCard.subsetCategory}
                     isRookie={selectedCard.isRookie}
-                    frontImageKey={selectedCard.frontImageKey}
-                    backImageKey={selectedCard.backImageKey}
+                    frontImageKey={
+                      previewImage?.frontImageKey ??
+                      previewImage?.frontThumbKey ??
+                      null
+                    }
+                    backImageKey={
+                      previewImage?.backImageKey ??
+                      previewImage?.backThumbKey ??
+                      null
+                    }
                     parallelName={previewParallel?.name}
                     printRun={previewParallel?.printRun}
                     colorHex={previewParallel?.colorHex}
