@@ -185,7 +185,10 @@ function CollectionPage() {
 
       {/* Filters (only when user owns cards) */}
       {data.items.length > 0 && (
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <search
+          aria-label="Filter owned cards"
+          className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+        >
           <div className="relative w-full sm:max-w-xs">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
@@ -193,6 +196,10 @@ function CollectionPage() {
               name="collectionSearch"
               type="search"
               aria-label="Search owned cards by player, parallel, or card number"
+              enterKeyHint="search"
+              spellCheck={false}
+              autoCorrect="off"
+              autoCapitalize="none"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search player, parallel, card #..."
@@ -223,7 +230,7 @@ function CollectionPage() {
               ))}
             </div>
           )}
-        </div>
+        </search>
       )}
 
       {/* Empty State or Card Grid */}
@@ -248,7 +255,7 @@ function CollectionPage() {
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
-          {filteredItems.map((item) => {
+          {filteredItems.map((item, index) => {
             const busy = busyKey === item.key;
             const printRunLabel = formatPrintRun(item.printRun);
 
@@ -266,11 +273,16 @@ function CollectionPage() {
                     subsetName={item.subsetName}
                     subsetCategory={item.subsetCategory}
                     isRookie={item.isRookie}
-                    frontImageKey={item.frontThumbKey ?? item.frontImageKey}
-                    backImageKey={item.backThumbKey ?? item.backImageKey}
+                    frontThumbKey={item.frontThumbKey}
+                    frontImageKey={item.frontImageKey}
+                    backThumbKey={item.backThumbKey}
+                    backImageKey={item.backImageKey}
                     parallelName={item.parallelName}
                     printRun={item.printRun}
                     colorHex={item.colorHex}
+                    loadingPriority={
+                      index === 0 ? "lcp" : index < 4 ? "eager" : "lazy"
+                    }
                     className="transition-transform group-hover:-translate-y-0.5"
                   />
                   <Badge className="absolute right-2 top-2 font-mono shadow-sm">
@@ -351,16 +363,17 @@ function CollectionPage() {
                     subsetName={selectedItem.subsetName}
                     subsetCategory={selectedItem.subsetCategory}
                     isRookie={selectedItem.isRookie}
-                    frontImageKey={
-                      selectedItem.frontImageKey ?? selectedItem.frontThumbKey
-                    }
-                    backImageKey={
-                      selectedItem.backImageKey ?? selectedItem.backThumbKey
-                    }
+                    frontThumbKey={selectedItem.frontThumbKey}
+                    frontImageKey={selectedItem.frontImageKey}
+                    backThumbKey={selectedItem.backThumbKey}
+                    backImageKey={selectedItem.backImageKey}
                     parallelName={selectedItem.parallelName}
                     printRun={selectedItem.printRun}
                     colorHex={selectedItem.colorHex}
+                    loadingPriority="eager"
+                    sizes="190px"
                     allowFlip
+                    allowLightbox
                   />
                 </div>
 

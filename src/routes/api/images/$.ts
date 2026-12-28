@@ -35,6 +35,7 @@ export const Route = createFileRoute("/api/images/$")({
           "Content-Type",
           object.httpMetadata?.contentType ?? "application/octet-stream"
         );
+        headers.set("X-Content-Type-Options", "nosniff");
         headers.set(
           "Cache-Control",
           "public, max-age=86400, stale-while-revalidate=604800"

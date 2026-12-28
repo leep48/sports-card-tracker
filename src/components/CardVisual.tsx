@@ -1,5 +1,6 @@
-import { RotateCw } from "lucide-react";
-import { useState } from "react";
+import { Maximize2, RotateCw } from "lucide-react";
+import { useEffect, useState } from "react";
+import { CardLightbox } from "@/components/CardLightbox";
 import { Badge } from "@/components/ui/badge";
 import type { SubsetCategory } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -11,14 +12,22 @@ interface CardVisualProps {
   subsetName: string;
   subsetCategory: SubsetCategory;
   isRookie: boolean;
+  frontThumbKey?: string | null;
   frontImageKey: string | null;
+  backThumbKey?: string | null;
   backImageKey: string | null;
   parallelName?: string;
   printRun?: number | null;
   colorHex?: string;
   allowFlip?: boolean;
+  allowLightbox?: boolean;
+  loadingPriority?: "lcp" | "eager" | "lazy";
+  sizes?: string;
   className?: string;
 }
+
+const DEFAULT_SIZES =
+  "(max-width: 640px) 46vw, (max-width: 768px) 30vw, 240px";
 
 export function CardVisual({
   playerName,
@@ -27,71 +36,142 @@ export function CardVisual({
   subsetName,
   subsetCategory,
   isRookie,
+  frontThumbKey = null,
   frontImageKey,
+  backThumbKey = null,
   backImageKey,
   parallelName,
   printRun,
   colorHex = "#71717A",
   allowFlip = false,
+  allowLightbox = false,
+  loadingPriority = "lazy",
+  sizes = DEFAULT_SIZES,
   className,
 }: CardVisualProps) {
   const [side, setSide] = useState<"front" | "back">("front");
-  const activeKey = side === "back" && backImageKey ? backImageKey : frontImageKey;
-  const canFlip = allowFlip && Boolean(frontImageKey && backImageKey);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+
+  const hasFront = Boolean(frontImageKey || frontThumbKey);
+  const hasBack = Boolean(backImageKey || backThumbKey);
+  const canFlip = allowFlip && hasFront && hasBack;
+
+  // Reset side to front if the active parallel changes to one without a back scan
+  useEffect(() => {
+    if (!hasBack && side === "back") {
+      setSide("front");
+    }
+  }, [hasBack, side]);
+
+  const activeThumbKey =
+    side === "back" && hasBack ? backThumbKey : frontThumbKey;
+  const activeFullKey =
+    side === "back" && hasBack
+      ? (backImageKey ?? backThumbKey)
+      : (frontImageKey ?? frontThumbKey);
+  const activeSrcKey = activeThumbKey ?? activeFullKey;
+
+  const srcSet =
+    activeThumbKey && activeFullKey && activeThumbKey !== activeFullKey
+      ? `/api/images/${activeThumbKey} 400w, /api/images/${activeFullKey} 1000w`
+      : undefined;
 
   const printRunLabel =
     printRun === 1 ? "1/1" : printRun ? `/${printRun}` : null;
 
-  if (activeKey) {
+  if (activeSrcKey && activeFullKey) {
+    const imgElement = (
+      <img
+        src={`/api/images/${activeSrcKey}`}
+        srcSet={srcSet}
+        sizes={srcSet ? sizes : undefined}
+        alt={`${playerName} ${cardNumber} (${side})`}
+        width={500}
+        height={700}
+        loading={loadingPriority === "lazy" ? "lazy" : undefined}
+        fetchPriority={loadingPriority === "lcp" ? "high" : undefined}
+        decoding="async"
+        className="h-full w-full object-contain"
+      />
+    );
+
     return (
-      <div
-        className={cn(
-          "relative aspect-[5/7] w-full overflow-hidden rounded-xl border border-border bg-muted shadow-sm",
-          className
-        )}
-        style={{
-          borderColor: colorHex,
-        }}
-      >
-        <img
-          src={`/api/images/${activeKey}`}
-          alt={`${playerName} ${cardNumber} (${side})`}
-          width={500}
-          height={700}
-          loading="lazy"
-          decoding="async"
-          className="h-full w-full object-cover"
-        />
-        {parallelName && (
-          <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-background/90 px-2.5 py-1 text-xs font-medium text-foreground shadow-sm backdrop-blur">
+      <>
+        <div
+          className={cn(
+            "relative aspect-[5/7] w-full overflow-hidden rounded-xl border border-border bg-muted shadow-sm",
+            className
+          )}
+          style={{
+            borderColor: colorHex,
+          }}
+        >
+          {allowLightbox ? (
+            <button
+              type="button"
+              onClick={() => setLightboxOpen(true)}
+              aria-label={`Inspect ${playerName} ${cardNumber} full screen`}
+              className="group/zoom relative block h-full w-full cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+            >
+              {imgElement}
               <span
-                className="size-2 shrink-0 rounded-full"
-                style={{ backgroundColor: colorHex }}
-              />
-              <span className="truncate">{parallelName}</span>
-            </span>
-            {printRunLabel && (
-              <Badge variant="secondary" className="font-mono shadow-sm">
-                {printRunLabel}
-              </Badge>
-            )}
-          </div>
+                aria-hidden="true"
+                className="pointer-events-none absolute left-2 top-2 inline-flex size-7 items-center justify-center rounded-full bg-background/85 text-foreground opacity-0 shadow-sm backdrop-blur transition-opacity group-hover/zoom:opacity-100 group-focus-visible/zoom:opacity-100"
+              >
+                <Maximize2 className="size-3.5" />
+              </span>
+            </button>
+          ) : (
+            imgElement
+          )}
+
+          {parallelName && (
+            <div className="pointer-events-none absolute bottom-2 left-2 right-2 flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-background/90 px-2.5 py-1 text-xs font-medium text-foreground shadow-sm backdrop-blur">
+                <span
+                  className="size-2 shrink-0 rounded-full"
+                  style={{ backgroundColor: colorHex }}
+                />
+                <span className="truncate">{parallelName}</span>
+              </span>
+              {printRunLabel && (
+                <Badge variant="secondary" className="font-mono shadow-sm">
+                  {printRunLabel}
+                </Badge>
+              )}
+            </div>
+          )}
+
+          {canFlip && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setSide((prev) => (prev === "front" ? "back" : "front"));
+              }}
+              className="absolute right-2 top-2 z-10 inline-flex items-center gap-1 rounded-full bg-background/90 px-2 py-1 text-xs font-medium text-foreground shadow-sm backdrop-blur hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <RotateCw className="size-3" />
+              {side === "front" ? "Back" : "Front"}
+            </button>
+          )}
+        </div>
+
+        {allowLightbox && (
+          <CardLightbox
+            open={lightboxOpen}
+            onOpenChange={setLightboxOpen}
+            playerName={playerName}
+            cardNumber={cardNumber}
+            parallelName={parallelName}
+            printRun={printRun}
+            frontImageKey={frontImageKey ?? frontThumbKey ?? null}
+            backImageKey={backImageKey ?? backThumbKey ?? null}
+            side={side}
+            onSideChange={setSide}
+          />
         )}
-        {canFlip && (
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              setSide((prev) => (prev === "front" ? "back" : "front"));
-            }}
-            className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-background/90 px-2 py-1 text-xs font-medium text-foreground shadow-sm backdrop-blur hover:bg-background"
-          >
-            <RotateCw className="size-3" />
-            {side === "front" ? "Back" : "Front"}
-          </button>
-        )}
-      </div>
+      </>
     );
   }
 
