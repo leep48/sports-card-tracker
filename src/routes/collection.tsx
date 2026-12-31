@@ -10,7 +10,6 @@ import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
 } from "@/components/ui/card";
 import {
@@ -98,10 +97,6 @@ function CollectionPage() {
             >
               Sign in to view your collection
             </h1>
-            <CardDescription>
-              Create a free account with email and password or sign in with
-              Google to start tracking your cards.
-            </CardDescription>
           </CardHeader>
           <CardContent>
             <AuthForm
@@ -238,14 +233,8 @@ function CollectionPage() {
         <Card className="border-dashed">
           <CardContent className="flex flex-col items-center gap-3 py-14 text-center">
             <h2 className="text-lg font-medium">Your collection is empty</h2>
-            <p className="max-w-sm text-sm text-muted-foreground">
-              Head over to 2026-27 Topps NBA Flagship to browse rookie cards and
-              add your first card.
-            </p>
             <Button asChild className="mt-2">
-              <Link to="/sets/$slug" params={{ slug: "2026-27-nba-flagship" }}>
-                Browse 2026-27 NBA Flagship
-              </Link>
+              <Link to="/sets">Browse Sets</Link>
             </Button>
           </CardContent>
         </Card>

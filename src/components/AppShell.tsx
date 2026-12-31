@@ -197,10 +197,6 @@ export function AppShell({ authState, children }: AppShellProps) {
         >
           {children}
         </main>
-
-        <footer className="border-t border-border/60 px-4 py-5 text-center text-xs text-muted-foreground">
-          2026-27 Topps NBA Flagship MVP · Cloudflare Workers, D1 &amp; R2
-        </footer>
       </div>
 
       <Dialog open={modalOpen} onOpenChange={setModalOpen}>
