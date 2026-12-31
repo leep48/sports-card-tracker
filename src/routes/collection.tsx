@@ -236,76 +236,59 @@ function CollectionPage() {
       ) : (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
           {filteredItems.map((item, index) => {
-            const busy = busyKey === item.key;
             const printRunLabel = formatPrintRun(item.printRun);
 
             return (
-              <div key={item.key} className="flex flex-col gap-2">
-                <button
-                  type="button"
-                  onClick={() => setSelectedKey(item.key)}
-                  className="group relative rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                >
-                  <CardVisual
-                    playerName={item.playerName}
-                    team={item.team}
-                    cardNumber={item.cardNumber}
-                    subsetName={item.subsetName}
-                    subsetCategory={item.subsetCategory}
-                    isRookie={item.isRookie}
-                    frontThumbKey={item.frontThumbKey}
-                    frontImageKey={item.frontImageKey}
-                    backThumbKey={item.backThumbKey}
-                    backImageKey={item.backImageKey}
-                    parallelName={item.parallelName}
-                    printRun={item.printRun}
-                    colorHex={item.colorHex}
-                    loadingPriority={
-                      index === 0 ? "lcp" : index < 4 ? "eager" : "lazy"
-                    }
-                    className="transition-transform group-hover:-translate-y-0.5"
-                  />
-                  <Badge className="absolute right-2 top-2 font-mono shadow-sm">
-                    ×{item.quantity}
-                  </Badge>
-                </button>
+              <button
+                key={item.key}
+                type="button"
+                onClick={() => setSelectedKey(item.key)}
+                className="group flex flex-col gap-2 rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              >
+                <CardVisual
+                  playerName={item.playerName}
+                  team={item.team}
+                  cardNumber={item.cardNumber}
+                  subsetName={item.subsetName}
+                  subsetCategory={item.subsetCategory}
+                  isRookie={item.isRookie}
+                  frontThumbKey={item.frontThumbKey}
+                  frontImageKey={item.frontImageKey}
+                  backThumbKey={item.backThumbKey}
+                  backImageKey={item.backImageKey}
+                  parallelName={item.parallelName}
+                  printRun={item.printRun}
+                  colorHex={item.colorHex}
+                  loadingPriority={
+                    index === 0 ? "lcp" : index < 4 ? "eager" : "lazy"
+                  }
+                  className="transition-transform group-hover:-translate-y-0.5"
+                />
 
                 <div className="flex items-start justify-between gap-2 px-0.5">
-                  <div className="min-w-0">
-                    <div className="truncate text-sm font-medium">
+                  <div className="min-w-0 space-y-0.5">
+                    <div className="truncate text-sm font-medium group-hover:underline">
                       {item.playerName}
                     </div>
-                    <div className="truncate text-xs text-muted-foreground">
-                      {item.parallelName}
-                      {printRunLabel ? ` · ${printRunLabel}` : ""}
+                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                      <span
+                        className="size-2 shrink-0 rounded-full border border-border/50"
+                        style={{ backgroundColor: item.colorHex }}
+                      />
+                      <span className="truncate">
+                        {item.parallelName}
+                        {printRunLabel ? ` · ${printRunLabel}` : ""}
+                      </span>
                     </div>
                   </div>
-                  <div className="flex shrink-0 items-center gap-1">
-                    <Button
-                      type="button"
-                      size="icon"
-                      variant="outline"
-                      className="size-7"
-                      disabled={busy}
-                      aria-label={`Remove one ${item.playerName} ${item.parallelName}`}
-                      onClick={() => handleRemoveOne(item)}
-                    >
-                      <Minus className="size-3.5" />
-                    </Button>
-                    <Button
-                      type="button"
-                      size="icon"
-                      variant="outline"
-                      className="size-7"
-                      disabled={busy}
-                      aria-label={`Add one ${item.playerName} ${item.parallelName}`}
-                      onClick={() => handleAddOne(item)}
-                    >
-                      <Plus className="size-3.5" />
-                    </Button>
-                  </div>
+                  <Badge
+                    variant="secondary"
+                    className="shrink-0 font-mono text-xs"
+                  >
+                    ×{item.quantity}
+                  </Badge>
                 </div>
-              </div>
+              </button>
             );
           })}
         </div>

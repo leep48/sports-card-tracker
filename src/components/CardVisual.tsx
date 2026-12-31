@@ -1,4 +1,4 @@
-import { Maximize2, RotateCw } from "lucide-react";
+import { RotateCw } from "lucide-react";
 import { useEffect, useState } from "react";
 import { CardLightbox } from "@/components/CardLightbox";
 import { Badge } from "@/components/ui/badge";
@@ -97,50 +97,26 @@ export function CardVisual({
 
     return (
       <>
-        <div
-          className={cn(
-            "relative aspect-[5/7] w-full overflow-hidden rounded-xl border border-border bg-muted shadow-sm",
-            className
-          )}
-          style={{
-            borderColor: colorHex,
-          }}
-        >
-          {allowLightbox ? (
-            <button
-              type="button"
-              onClick={() => setLightboxOpen(true)}
-              aria-label={`Inspect ${playerName} ${cardNumber} full screen`}
-              className="group/zoom relative block h-full w-full cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-            >
-              {imgElement}
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute left-2 top-2 inline-flex size-7 items-center justify-center rounded-full bg-background/85 text-foreground opacity-0 shadow-sm backdrop-blur transition-opacity group-hover/zoom:opacity-100 group-focus-visible/zoom:opacity-100"
+        <div className={cn("flex w-full flex-col gap-2", className)}>
+          <div
+            className="relative aspect-[5/7] w-full overflow-hidden rounded-xl border border-border bg-muted shadow-sm"
+            style={{
+              borderColor: colorHex,
+            }}
+          >
+            {allowLightbox ? (
+              <button
+                type="button"
+                onClick={() => setLightboxOpen(true)}
+                aria-label={`Inspect ${playerName} ${cardNumber} full screen`}
+                className="block h-full w-full cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
               >
-                <Maximize2 className="size-3.5" />
-              </span>
-            </button>
-          ) : (
-            imgElement
-          )}
-
-          {parallelName && (
-            <div className="pointer-events-none absolute bottom-2 left-2 right-2 flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-background/90 px-2.5 py-1 text-xs font-medium text-foreground shadow-sm backdrop-blur">
-                <span
-                  className="size-2 shrink-0 rounded-full"
-                  style={{ backgroundColor: colorHex }}
-                />
-                <span className="truncate">{parallelName}</span>
-              </span>
-              {printRunLabel && (
-                <Badge variant="secondary" className="font-mono shadow-sm">
-                  {printRunLabel}
-                </Badge>
-              )}
-            </div>
-          )}
+                {imgElement}
+              </button>
+            ) : (
+              imgElement
+            )}
+          </div>
 
           {canFlip && (
             <button
@@ -149,10 +125,10 @@ export function CardVisual({
                 e.stopPropagation();
                 setSide((prev) => (prev === "front" ? "back" : "front"));
               }}
-              className="absolute right-2 top-2 z-10 inline-flex items-center gap-1 rounded-full bg-background/90 px-2 py-1 text-xs font-medium text-foreground shadow-sm backdrop-blur hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="mx-auto inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1 text-xs font-medium text-foreground shadow-xs hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <RotateCw className="size-3" />
-              {side === "front" ? "Back" : "Front"}
+              <RotateCw className="size-3.5" aria-hidden="true" />
+              {side === "front" ? "Show Back" : "Show Front"}
             </button>
           )}
         </div>
