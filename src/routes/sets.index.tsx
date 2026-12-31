@@ -33,21 +33,12 @@ function SetsIndexPage() {
 
   return (
     <div className="space-y-6">
-      <div className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">Sets</h1>
-        <p className="text-sm text-muted-foreground">
-          Choose a set to browse tracked rookie cards, parallels, and pack odds.
-        </p>
-      </div>
+      <h1 className="text-2xl font-semibold tracking-tight">Sets</h1>
 
       {sets.length === 0 ? (
         <Card>
           <CardContent className="py-10 text-center text-sm text-muted-foreground">
-            No sets have been seeded yet. Run{" "}
-            <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">
-              npm run db:seed:local
-            </code>{" "}
-            to load 2026-27 Topps NBA Flagship.
+            No sets available yet.
           </CardContent>
         </Card>
       ) : (

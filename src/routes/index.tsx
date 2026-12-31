@@ -1,7 +1,6 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { ArrowRight, Layers, LayoutGrid } from "lucide-react";
 import { useAuthModal } from "@/components/AppShell";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -34,9 +33,6 @@ function HomePage() {
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-8 py-6 sm:py-12">
       <section className="space-y-4">
-        <Badge variant="secondary" className="font-medium">
-          2026-27 Topps NBA Flagship
-        </Badge>
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
           Track your sports card collection
         </h1>

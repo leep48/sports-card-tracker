@@ -184,10 +184,6 @@ function SetDetailPage() {
             <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
               {data.set.name}
             </h1>
-            <p className="text-sm text-muted-foreground">
-              Click any rookie card to inspect its parallels, print runs, and
-              pack odds across all 14 Topps formats.
-            </p>
           </div>
           <div className="text-sm text-muted-foreground tabular-nums">
             {filteredCards.length} of {data.cards.length} cards
@@ -367,9 +363,6 @@ function SetDetailPage() {
                     allowFlip
                     allowLightbox
                   />
-                  <p className="mt-2 text-center text-xs text-muted-foreground">
-                    Raw condition (MVP)
-                  </p>
                 </div>
 
                 <div className="space-y-2.5">
