@@ -260,32 +260,35 @@ function SetDetailPage() {
                 }}
                 className="group flex flex-col gap-2 rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
               >
-                <div className="relative">
-                  <CardVisual
-                    playerName={card.playerName}
-                    team={card.team}
-                    cardNumber={card.cardNumber}
-                    subsetName={card.subsetName}
-                    subsetCategory={card.subsetCategory}
-                    isRookie={card.isRookie}
-                    frontThumbKey={card.coverImage?.frontThumbKey ?? null}
-                    frontImageKey={card.coverImage?.frontImageKey ?? null}
-                    backThumbKey={card.coverImage?.backThumbKey ?? null}
-                    backImageKey={card.coverImage?.backImageKey ?? null}
-                    loadingPriority={
-                      index === 0 ? "lcp" : index < 4 ? "eager" : "lazy"
-                    }
-                    className="transition-transform group-hover:-translate-y-0.5"
-                  />
-                  {authState.user && totalOwned > 0 && (
-                    <Badge className="absolute right-2 top-2 font-mono shadow-sm">
-                      ×{totalOwned}
-                    </Badge>
-                  )}
-                </div>
+                <CardVisual
+                  playerName={card.playerName}
+                  team={card.team}
+                  cardNumber={card.cardNumber}
+                  subsetName={card.subsetName}
+                  subsetCategory={card.subsetCategory}
+                  isRookie={card.isRookie}
+                  frontThumbKey={card.coverImage?.frontThumbKey ?? null}
+                  frontImageKey={card.coverImage?.frontImageKey ?? null}
+                  backThumbKey={card.coverImage?.backThumbKey ?? null}
+                  backImageKey={card.coverImage?.backImageKey ?? null}
+                  loadingPriority={
+                    index === 0 ? "lcp" : index < 4 ? "eager" : "lazy"
+                  }
+                  className="transition-transform group-hover:-translate-y-0.5"
+                />
                 <div className="space-y-0.5 px-0.5">
-                  <div className="truncate text-sm font-medium group-hover:underline">
-                    {card.playerName}
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="truncate text-sm font-medium group-hover:underline">
+                      {card.playerName}
+                    </span>
+                    {authState.user && totalOwned > 0 && (
+                      <Badge
+                        variant="secondary"
+                        className="shrink-0 font-mono text-xs"
+                      >
+                        ×{totalOwned}
+                      </Badge>
+                    )}
                   </div>
                   <div className="truncate text-xs text-muted-foreground">
                     {card.subsetName} · {card.cardNumber}
