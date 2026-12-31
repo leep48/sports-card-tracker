@@ -1,5 +1,4 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
-import { ArrowRight, Layers, LayoutGrid } from "lucide-react";
+import { createFileRoute } from "@tanstack/react-router";
 import { useAuthModal } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import {
@@ -42,32 +41,17 @@ function HomePage() {
           clean place.
         </p>
 
-        <div className="flex flex-wrap items-center gap-3 pt-2">
-          <Button asChild size="lg">
-            <Link to="/sets">
-              <LayoutGrid className="size-4" />
-              Browse Sets
-              <ArrowRight className="size-4" />
-            </Link>
-          </Button>
-          {summary.user ? (
-            <Button asChild variant="outline" size="lg">
-              <Link to="/collection">
-                <Layers className="size-4" />
-                My Collection
-              </Link>
-            </Button>
-          ) : (
+        {!summary.user && (
+          <div className="pt-2">
             <Button
               type="button"
-              variant="outline"
               size="lg"
               onClick={() => openAuthModal({ googleCallbackURL: "/" })}
             >
               Sign in
             </Button>
-          )}
-        </div>
+          </div>
+        )}
       </section>
 
       {summary.user && (
@@ -78,16 +62,10 @@ function HomePage() {
               Cards Owned
             </CardTitle>
           </CardHeader>
-          <CardContent className="flex items-end justify-between gap-4">
+          <CardContent>
             <div className="text-4xl font-semibold tracking-tight tabular-nums">
               {summary.ownedCount}
             </div>
-            <Button asChild variant="ghost" size="sm">
-              <Link to="/collection">
-                View collection
-                <ArrowRight className="size-4" />
-              </Link>
-            </Button>
           </CardContent>
         </Card>
       )}

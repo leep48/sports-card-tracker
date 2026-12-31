@@ -1,5 +1,5 @@
 import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
-import { LayoutGrid, Minus, Plus, Search, Trash2 } from "lucide-react";
+import { Minus, Plus, Search, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useAuthModal } from "@/components/AppShell";
 import { AuthForm } from "@/components/AuthForm";
@@ -150,32 +150,23 @@ function CollectionPage() {
   return (
     <div className="space-y-6">
       {/* Top Bar */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight">
-            My Collection
-          </h1>
-          <p className="text-sm text-muted-foreground tabular-nums">
-            <span className="font-semibold text-foreground">
-              {data.totalCopies}
-            </span>{" "}
-            {data.totalCopies === 1 ? "card owned" : "cards owned"}
-            {data.items.length > 0 && (
-              <>
-                {" "}
-                · {data.items.length}{" "}
-                {data.items.length === 1 ? "unique variant" : "unique variants"}
-              </>
-            )}
-          </p>
-        </div>
-
-        <Button asChild>
-          <Link to="/sets">
-            <LayoutGrid className="size-4" />
-            Browse Sets
-          </Link>
-        </Button>
+      <div className="space-y-1">
+        <h1 className="text-2xl font-semibold tracking-tight">
+          My Collection
+        </h1>
+        <p className="text-sm text-muted-foreground tabular-nums">
+          <span className="font-semibold text-foreground">
+            {data.totalCopies}
+          </span>{" "}
+          {data.totalCopies === 1 ? "card owned" : "cards owned"}
+          {data.items.length > 0 && (
+            <>
+              {" "}
+              · {data.items.length}{" "}
+              {data.items.length === 1 ? "unique variant" : "unique variants"}
+            </>
+          )}
+        </p>
       </div>
 
       {/* Filters (only when user owns cards) */}
@@ -387,7 +378,6 @@ function CollectionPage() {
                       hobbyOdds={selectedItem.hobbyOdds}
                       allOdds={selectedItem.allOdds}
                       contextLabel={selectedItem.parallelName}
-                      defaultExpanded
                     />
                   </div>
 
