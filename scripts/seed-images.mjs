@@ -14,6 +14,10 @@ const BUCKET_NAME = "sports-card-tracker-photos";
 const DB_ID = "ab5c45a0-2e61-4690-9cc2-a7157c808e47";
 const IMAGES_DIR = path.resolve("seed/images");
 
+// Cards whose base back scan is shared across all parallels unless a parallel
+// provides its own dedicated back.<ext> file.
+const SHARED_BASE_BACK_CARDS = new Set(["card_2627_ro_ag"]);
+
 const args = process.argv.slice(2);
 const isLocal = args.includes("--local") || !args.includes("--remote");
 
@@ -221,6 +225,45 @@ function collectImages(dir, baseDir = dir) {
                   variant.backThumbKey = thumbKey;
                   variant.backImageKey = fullKey;
                 }
+              }
+            }
+
+            // Reuse base back scan across all parallels for configured cards
+            for (const card of CARDS) {
+              if (!SHARED_BASE_BACK_CARDS.has(card.id)) continue;
+              const baseMeta = parallelBySubsetAndSlug.get(
+                `${card.subsetId}:base`
+              );
+              if (!baseMeta) continue;
+              const baseVariant = variants.get(
+                `${card.id}:${baseMeta.parallelId}`
+              );
+              if (!baseVariant?.backThumbKey || !baseVariant?.backImageKey) {
+                continue;
+              }
+              for (const par of RELIC_PARALLELS) {
+                const parallelMeta = parallelBySubsetAndSlug.get(
+                  `${card.subsetId}:${par.slug.toLowerCase()}`
+                );
+                if (!parallelMeta) continue;
+                const key = `${card.id}:${parallelMeta.parallelId}`;
+                const entry = variants.get(key) ?? {
+                  cardId: card.id,
+                  parallelId: parallelMeta.parallelId,
+                  setSlug: SET_DATA.slug,
+                  cardSlug: card.cardNumber.toLowerCase(),
+                  parallelSlug: parallelMeta.parallelSlug,
+                  frontThumbKey: null,
+                  frontImageKey: null,
+                  backThumbKey: null,
+                  backImageKey: null,
+                  files: {},
+                };
+                if (!entry.backThumbKey && !entry.backImageKey) {
+                  entry.backThumbKey = baseVariant.backThumbKey;
+                  entry.backImageKey = baseVariant.backImageKey;
+                }
+                variants.set(key, entry);
               }
             }
 

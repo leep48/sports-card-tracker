@@ -56,12 +56,12 @@ export function CardVisual({
   const hasBack = Boolean(backImageKey || backThumbKey);
   const canFlip = allowFlip && hasFront && hasBack;
 
-  // Reset side to front if the active parallel changes to one without a back scan
+  // Reset side to front if the active parallel lacks either scan
   useEffect(() => {
-    if (!hasBack && side === "back") {
+    if ((!hasBack || !hasFront) && side === "back") {
       setSide("front");
     }
-  }, [hasBack, side]);
+  }, [hasBack, hasFront, side]);
 
   const activeThumbKey =
     side === "back" && hasBack ? backThumbKey : frontThumbKey;
@@ -79,7 +79,7 @@ export function CardVisual({
   const printRunLabel =
     printRun === 1 ? "1/1" : printRun ? `/${printRun}` : null;
 
-  if (activeSrcKey && activeFullKey) {
+  if (hasFront && activeSrcKey && activeFullKey) {
     const imgElement = (
       <img
         src={`/api/images/${activeSrcKey}`}
