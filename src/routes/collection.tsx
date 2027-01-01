@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useAuthModal } from "@/components/AppShell";
 import { AuthForm } from "@/components/AuthForm";
 import { CardVisual } from "@/components/CardVisual";
+import { EbayListingsPanel } from "@/components/EbayListingsPanel";
 import { ParallelOddsList } from "@/components/ParallelOddsList";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -301,9 +302,9 @@ function CollectionPage() {
           if (!open) setSelectedKey(null);
         }}
       >
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
+        <DialogContent className="max-h-[90vh] overflow-y-auto p-4 sm:max-w-xl sm:p-6">
           {selectedItem && (
-            <div className="space-y-5">
+            <div className="min-w-0 space-y-5">
               <DialogHeader>
                 <DialogTitle className="flex flex-wrap items-center gap-2">
                   <span>{selectedItem.playerName}</span>
@@ -340,7 +341,7 @@ function CollectionPage() {
                   />
                 </div>
 
-                <div className="flex flex-col gap-4">
+                <div className="flex min-w-0 flex-col gap-4">
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <span
@@ -412,6 +413,13 @@ function CollectionPage() {
                   </div>
                 </div>
               </div>
+
+              <EbayListingsPanel
+                cardId={selectedItem.cardId}
+                parallelId={selectedItem.parallelId}
+                parallelName={selectedItem.parallelName}
+                cardNumber={selectedItem.cardNumber}
+              />
             </div>
           )}
         </DialogContent>

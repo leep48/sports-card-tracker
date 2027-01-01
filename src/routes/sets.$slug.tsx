@@ -3,6 +3,7 @@ import { ArrowLeft, Check, Plus, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useAuthModal } from "@/components/AppShell";
 import { CardVisual } from "@/components/CardVisual";
+import { EbayListingsPanel } from "@/components/EbayListingsPanel";
 import { ParallelOddsList } from "@/components/ParallelOddsList";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -314,9 +315,9 @@ function SetDetailPage() {
           }
         }}
       >
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
+        <DialogContent className="max-h-[90vh] overflow-y-auto p-4 sm:max-w-3xl sm:p-6">
           {selectedCard && (
-            <div className="space-y-5">
+            <div className="min-w-0 space-y-5">
               <DialogHeader>
                 <DialogTitle className="flex flex-wrap items-center gap-2">
                   <span>{selectedCard.playerName}</span>
@@ -368,7 +369,7 @@ function SetDetailPage() {
                   />
                 </div>
 
-                <div className="space-y-2.5">
+                <div className="min-w-0 space-y-2.5">
                   <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                     Parallels ({selectedCardParallels.length})
                   </div>
@@ -382,9 +383,14 @@ function SetDetailPage() {
                       return (
                         <div
                           key={parallel.id}
+                          onClick={() => setPreviewParallelId(parallel.id)}
                           onMouseEnter={() => setPreviewParallelId(parallel.id)}
                           onFocus={() => setPreviewParallelId(parallel.id)}
-                          className="space-y-1.5 p-3 transition-colors hover:bg-muted/30"
+                          className={`space-y-1.5 p-3 transition-colors hover:bg-muted/30 ${
+                            previewParallel?.id === parallel.id
+                              ? "bg-muted/40"
+                              : ""
+                          }`}
                         >
                           <div className="flex items-center justify-between gap-3">
                             <div className="flex min-w-0 flex-wrap items-center gap-2">
@@ -415,9 +421,10 @@ function SetDetailPage() {
                               size="sm"
                               disabled={isAdding}
                               aria-label={`Add ${selectedCard.playerName} ${parallel.name}`}
-                              onClick={() =>
-                                handleAddClick(selectedCard, parallel)
-                              }
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleAddClick(selectedCard, parallel);
+                              }}
                             >
                               <Plus className="size-3.5" />
                               {isAdding ? "Adding..." : "Add"}
@@ -435,6 +442,15 @@ function SetDetailPage() {
                   </div>
                 </div>
               </div>
+
+              {previewParallel && (
+                <EbayListingsPanel
+                  cardId={selectedCard.id}
+                  parallelId={previewParallel.id}
+                  parallelName={previewParallel.name}
+                  cardNumber={selectedCard.cardNumber}
+                />
+              )}
             </div>
           )}
         </DialogContent>

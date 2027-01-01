@@ -109,3 +109,47 @@ export interface CollectionItem {
   allOdds: PackOddsEntry[];
   latestAddedAt: number;
 }
+
+export interface EbayListingItem {
+  itemId: string;
+  title: string;
+  price: number;
+  currency: string;
+  url: string;
+  imageUrl?: string;
+  buyingOptions: string[];
+}
+
+export interface CardEbayListingsOk {
+  status: "ok";
+  query: string;
+  matchScope: "variant" | "card";
+  ebaySearchUrl: string;
+  totalListings: number;
+  sampleSize: number;
+  currency: string;
+  lowestPrice: number | null;
+  medianPrice: number | null;
+  highestPrice: number | null;
+  listings: EbayListingItem[];
+  fetchedAt: number;
+  cached: boolean;
+}
+
+export type CardEbayListingsResult =
+  | CardEbayListingsOk
+  | {
+      status: "unconfigured";
+      query: string;
+      ebaySearchUrl: string;
+      fetchedAt: number;
+      cached: false;
+    }
+  | {
+      status: "error";
+      message: string;
+      query: string;
+      ebaySearchUrl: string;
+      fetchedAt: number;
+      cached: false;
+    };
