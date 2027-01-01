@@ -13,14 +13,23 @@ export function isEbayConfigured(): boolean {
 }
 
 export function buildEbaySearchUrl(query: string): string {
-  return `https://www.ebay.com/sch/212/i.html?_nkw=${encodeURIComponent(query)}`;
+  const url = new URL("https://www.ebay.com/sch/212/i.html");
+  url.searchParams.set("_nkw", query);
+  return url.toString();
 }
 
-function isHttpUrl(value: unknown): value is string {
-  return (
-    typeof value === "string" &&
-    (value.startsWith("https://") || value.startsWith("http://"))
-  );
+function normalizeHttpsUrl(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  try {
+    const parsed = new URL(value);
+    if (parsed.protocol === "http:") {
+      parsed.protocol = "https:";
+    }
+    if (parsed.protocol !== "https:") return null;
+    return parsed.toString();
+  } catch {
+    return null;
+  }
 }
 
 async function getAccessToken(forceRefresh = false): Promise<string> {
@@ -89,8 +98,8 @@ export interface EbaySearchResult {
 
 function parseListingSummary(item: unknown): EbayListingItem | null {
   const summary = item as Record<string, unknown>;
-  const rawUrl = summary.itemWebUrl;
-  if (!isHttpUrl(rawUrl)) return null;
+  const safeUrl = normalizeHttpsUrl(summary.itemWebUrl);
+  if (!safeUrl) return null;
 
   const price = (summary.price ?? summary.currentBidPrice) as
     | { value?: string; currency?: string }
@@ -112,12 +121,12 @@ function parseListingSummary(item: unknown): EbayListingItem | null {
     : [];
 
   return {
-    itemId: String(summary.itemId ?? rawUrl),
+    itemId: String(summary.itemId ?? safeUrl),
     title: String(summary.title ?? ""),
     price: value,
     currency: price?.currency ?? "USD",
-    url: rawUrl,
-    imageUrl: isHttpUrl(candidateImageUrl) ? candidateImageUrl : undefined,
+    url: safeUrl,
+    imageUrl: normalizeHttpsUrl(candidateImageUrl) ?? undefined,
     buyingOptions,
   };
 }
