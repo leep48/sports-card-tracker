@@ -99,7 +99,7 @@ export function CardVisual({
       <>
         <div className={cn("flex w-full flex-col gap-2", className)}>
           <div
-            className="relative aspect-[5/7] w-full overflow-hidden rounded-xl border border-border bg-muted shadow-sm"
+            className="relative aspect-[5/7] w-full overflow-hidden border border-border bg-muted shadow-sm"
             style={{
               borderColor: colorHex,
             }}
@@ -154,7 +154,7 @@ export function CardVisual({
   return (
     <div
       className={cn(
-        "relative flex aspect-[5/7] w-full flex-col justify-between overflow-hidden rounded-xl border-2 bg-card p-2.5 shadow-sm transition-colors sm:p-3.5",
+        "relative flex aspect-[5/7] w-full flex-col justify-between overflow-hidden border-2 bg-card p-2.5 shadow-sm transition-colors sm:p-3.5",
         className
       )}
       style={{

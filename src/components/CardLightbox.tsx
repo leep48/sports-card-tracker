@@ -108,7 +108,7 @@ export function CardLightbox({
             src={`/api/images/${activeKey}`}
             alt={`${playerName} ${cardNumber} (${side})`}
             decoding="async"
-            className="h-auto max-h-[82vh] w-auto max-w-[92vw] rounded-xl object-contain shadow-2xl"
+            className="h-auto max-h-[82vh] w-auto max-w-[92vw] object-contain shadow-2xl"
           />
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
