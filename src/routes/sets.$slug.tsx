@@ -315,7 +315,7 @@ function SetDetailPage() {
           }
         }}
       >
-        <DialogContent className="max-h-[90vh] overflow-y-auto p-4 sm:max-w-3xl sm:p-6">
+        <DialogContent className="max-h-[90dvh] overflow-y-auto overscroll-contain p-4 sm:max-w-3xl sm:p-6">
           {selectedCard && (
             <div className="min-w-0 space-y-5">
               <DialogHeader>
@@ -370,30 +370,31 @@ function SetDetailPage() {
                 </div>
 
                 <div className="min-w-0 space-y-2.5">
-                  <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                     Parallels ({selectedCardParallels.length})
-                  </div>
-                  <div className="divide-y divide-border rounded-lg border border-border">
+                  </h3>
+                  <ul className="divide-y divide-border rounded-lg border border-border">
                     {selectedCardParallels.map((parallel) => {
                       const variantKey = `${selectedCard.id}:${parallel.id}`;
                       const owned = data.ownedByVariant[variantKey] ?? 0;
                       const printRunLabel = formatPrintRun(parallel.printRun);
                       const isAdding = addingParallelId === parallel.id;
+                      const isSelected = previewParallel?.id === parallel.id;
 
                       return (
-                        <div
+                        <li
                           key={parallel.id}
-                          onClick={() => setPreviewParallelId(parallel.id)}
-                          onMouseEnter={() => setPreviewParallelId(parallel.id)}
-                          onFocus={() => setPreviewParallelId(parallel.id)}
                           className={`space-y-1.5 p-3 transition-colors hover:bg-muted/30 ${
-                            previewParallel?.id === parallel.id
-                              ? "bg-muted/40"
-                              : ""
+                            isSelected ? "bg-muted/40" : ""
                           }`}
                         >
                           <div className="flex items-center justify-between gap-3">
-                            <div className="flex min-w-0 flex-wrap items-center gap-2">
+                            <button
+                              type="button"
+                              aria-pressed={isSelected}
+                              onClick={() => setPreviewParallelId(parallel.id)}
+                              className="flex min-w-0 flex-1 flex-wrap items-center gap-2 rounded-sm py-0.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                            >
                               <span
                                 className="size-2.5 shrink-0 rounded-full border border-border/50"
                                 style={{ backgroundColor: parallel.colorHex }}
@@ -414,17 +415,16 @@ function SetDetailPage() {
                                   ×{owned}
                                 </Badge>
                               )}
-                            </div>
+                            </button>
 
                             <Button
                               type="button"
                               size="sm"
                               disabled={isAdding}
                               aria-label={`Add ${selectedCard.playerName} ${parallel.name}`}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleAddClick(selectedCard, parallel);
-                              }}
+                              onClick={() =>
+                                handleAddClick(selectedCard, parallel)
+                              }
                             >
                               <Plus className="size-3.5" />
                               {isAdding ? "Adding..." : "Add"}
@@ -436,10 +436,10 @@ function SetDetailPage() {
                             allOdds={parallel.allOdds}
                             contextLabel={parallel.name}
                           />
-                        </div>
+                        </li>
                       );
                     })}
-                  </div>
+                  </ul>
                 </div>
               </div>
 

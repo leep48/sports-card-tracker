@@ -302,7 +302,7 @@ function CollectionPage() {
           if (!open) setSelectedKey(null);
         }}
       >
-        <DialogContent className="max-h-[90vh] overflow-y-auto p-4 sm:max-w-xl sm:p-6">
+        <DialogContent className="max-h-[90dvh] overflow-y-auto overscroll-contain p-4 sm:max-w-xl sm:p-6">
           {selectedItem && (
             <div className="min-w-0 space-y-5">
               <DialogHeader>
