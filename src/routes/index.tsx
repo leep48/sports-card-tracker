@@ -14,7 +14,7 @@ export const Route = createFileRoute("/")({
   loader: () => getHomepageSummary(),
   head: () => ({
     meta: [
-      { title: "Sports Card Tracker — 2026-27 Topps NBA Flagship" },
+      { title: "RookRadar — 2026-27 Topps NBA Flagship" },
       {
         name: "description",
         content:

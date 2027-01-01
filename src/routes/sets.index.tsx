@@ -16,7 +16,7 @@ export const Route = createFileRoute("/sets/")({
   loader: () => listSets(),
   head: () => ({
     meta: [
-      { title: "Sets — Sports Card Tracker" },
+      { title: "Sets — RookRadar" },
       {
         name: "description",
         content:

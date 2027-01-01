@@ -2,7 +2,7 @@ import { bindings, defineConfig } from "cf/config";
 
 export default defineConfig({
   worker: {
-    name: "sports-card-tracker",
+    name: "app",
     entrypoint: "@tanstack/react-start/server-entry",
     compatibilityDate: "2026-12-23",
     compatibilityFlags: ["nodejs_compat"],
@@ -22,7 +22,7 @@ export default defineConfig({
       APP_CACHE: bindings.kv({
         id: "12df417412764ebe9799e08a144cb80f",
       }),
-      BETTER_AUTH_URL: bindings.text("http://localhost:3000"),
+      BETTER_AUTH_URL: bindings.text("https://app.rookradar.workers.dev"),
       BETTER_AUTH_SECRET: bindings.secret(),
       // Switch back to bindings.secret() when enabling Google OAuth in production
       GOOGLE_CLIENT_ID: bindings.text(""),

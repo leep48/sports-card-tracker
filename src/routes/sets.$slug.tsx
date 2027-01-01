@@ -25,8 +25,8 @@ export const Route = createFileRoute("/sets/$slug")({
     meta: [
       {
         title: loaderData
-          ? `${loaderData.set.name} — Sports Card Tracker`
-          : "Set Not Found — Sports Card Tracker",
+          ? `${loaderData.set.name} — RookRadar`
+          : "Set Not Found — RookRadar",
       },
       {
         name: "description",

@@ -33,7 +33,7 @@ export const Route = createFileRoute("/collection")({
   loader: () => getMyCollection(),
   head: () => ({
     meta: [
-      { title: "My Collection — Sports Card Tracker" },
+      { title: "My Collection — RookRadar" },
       {
         name: "description",
         content:

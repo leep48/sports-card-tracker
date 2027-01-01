@@ -117,7 +117,7 @@ export function AppShell({ authState, children }: AppShellProps) {
                 <span className="flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground">
                   <Layers className="size-4" />
                 </span>
-                <span className="sr-only sm:not-sr-only">Sports Card Tracker</span>
+                <span className="sr-only sm:not-sr-only">RookRadar</span>
               </Link>
 
               <nav
@@ -203,7 +203,7 @@ export function AppShell({ authState, children }: AppShellProps) {
         <DialogContent className="sm:max-w-[400px]">
           <DialogHeader>
             <DialogTitle>
-              {modalOptions.title ?? "Sign in to Sports Card Tracker"}
+              {modalOptions.title ?? "Sign in to RookRadar"}
             </DialogTitle>
             <DialogDescription>
               {modalOptions.description ??
