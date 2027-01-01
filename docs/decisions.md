@@ -34,9 +34,9 @@ A lean log of durable "why" decisions behind `sports-card-tracker` (`v2-cloudfla
 - **Why:** Keeps the MVP UI small without losing odds granularity or having to reshape catalog data later.
 - **Revisit when:** Adding graded slabs, condition filters, or additional sets/years.
 
-## 8. eBay Browse API + KV OAuth token caching (post-MVP pricing)
-- **Decision:** `src/lib/ebay.ts` queries active asking prices via the eBay Browse API and caches the `client_credentials` token in `env.APP_CACHE` (KV) with an early-refresh TTL (`max(60, expires_in - 60)`).
-- **Why:** eBay's Marketplace Insights API (true sold comps) is restricted and unavailable to independent developers. Storing the token in KV instead of module memory works reliably across ephemeral Workers isolates.
+## 8. eBay Browse API + two-layer KV caching (active asking prices)
+- **Decision:** `src/server/ebay.ts` wires `src/lib/ebay.ts` into the card detail modals on demand, derives search queries strictly from D1 catalog rows (never accepting arbitrary client search strings), and caches both the `client_credentials` OAuth token (`max(60, expires_in - 60)`) and parsed Browse responses (30m for hits, 5m for empty results) in `env.APP_CACHE` (KV).
+- **Why:** eBay's Marketplace Insights API (true sold comps) is restricted and unavailable to independent developers, so the UI explicitly labels results as active asking prices. Deriving queries from D1 prevents open-proxy abuse of the Worker, and storing tokens and results in KV works reliably across ephemeral Workers isolates.
 - **Revisit when:** Sold-comp access becomes available or an alternative pricing source is chosen.
 
 ## 9. Documentation boundaries
