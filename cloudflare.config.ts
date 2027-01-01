@@ -12,21 +12,21 @@ export default defineConfig({
       traces: { enabled: true, headSamplingRate: 0.01 },
     },
     env: {
-      // Local-first placeholder UUID v4 — replace when provisioning remote Cloudflare resources
       DB: bindings.d1({
         name: "sports-card-tracker-db",
-        id: "00000000-0000-4000-8000-000000000000",
+        id: "ab5c45a0-2e61-4690-9cc2-a7157c808e47",
       }),
       CARD_PHOTOS: bindings.r2({
         name: "sports-card-tracker-photos",
       }),
       APP_CACHE: bindings.kv({
-        id: "00000000-0000-0000-0000-000000000000",
+        id: "12df417412764ebe9799e08a144cb80f",
       }),
       BETTER_AUTH_URL: bindings.text("http://localhost:3000"),
       BETTER_AUTH_SECRET: bindings.secret(),
-      GOOGLE_CLIENT_ID: bindings.secret(),
-      GOOGLE_CLIENT_SECRET: bindings.secret(),
+      // Switch back to bindings.secret() when enabling Google OAuth in production
+      GOOGLE_CLIENT_ID: bindings.text(""),
+      GOOGLE_CLIENT_SECRET: bindings.text(""),
       EBAY_CLIENT_ID: bindings.secret(),
       EBAY_CLIENT_SECRET: bindings.secret(),
     },

@@ -8,7 +8,7 @@ import {
   SUBSETS,
 } from "../seed/catalog.mjs";
 
-const DB_ID = "00000000-0000-4000-8000-000000000000";
+const DB_ID = "ab5c45a0-2e61-4690-9cc2-a7157c808e47";
 const args = process.argv.slice(2);
 const isLocal = args.includes("--local") || !args.includes("--remote");
 
